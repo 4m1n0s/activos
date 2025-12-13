@@ -47,7 +47,7 @@ class AppWindow:
         self.stacked_widget.addWidget(self.done_widget)
 
         # Show intro by default
-        self.stacked_widget.setCurrentWidget(self.done_widget)
+        self.stacked_widget.setCurrentWidget(self.intro_widget)
 
         # Start periodic device detection
         self.device_timer = QtCore.QTimer()

@@ -163,15 +163,25 @@ class IntroScreen(QtWidgets.QWidget):
             self.stacked_widget.setCurrentWidget(self.device_widget)
     
     def _setup_cable_image(self, base_path):
-        """Setup cable image at bottom."""
+        """Setup cable image at bottom with animation."""
         self.cable_image = QtWidgets.QLabel(self)
-        self.cable_image.setGeometry(26, 286, 120, 100)
+        self.cable_original_y = 296
+        self.cable_image.setGeometry(26, self.cable_original_y, 120, 100)
         self.cable_image.setStyleSheet("background-color: rgba(255, 255, 255, 0);")
         
         cable_path = os.path.join(base_path, "assets", "cable.png")
         if os.path.exists(cable_path):
             self.cable_image.setPixmap(QtGui.QPixmap(cable_path))
             self.cable_image.setScaledContents(True)
+        
+        # Create smooth down/up translate animation (from down to up)
+        self.cable_animation = QtCore.QPropertyAnimation(self.cable_image, b"geometry")
+        self.cable_animation.setDuration(2000)  # 2 seconds per cycle
+        self.cable_animation.setStartValue(QtCore.QRect(26, self.cable_original_y + 10, 120, 100))  # Start from down 10px
+        self.cable_animation.setEndValue(QtCore.QRect(26, self.cable_original_y - 10, 120, 100))    # Move up 10px
+        self.cable_animation.setEasingCurve(QtCore.QEasingCurve.InOutSine)  # Smooth easing
+        self.cable_animation.setLoopCount(-1)    # Infinite loop
+        self.cable_animation.start()
     
     def _setup_z_order(self):
         """Ensure proper z-order of elements."""
@@ -190,7 +200,14 @@ class IntroScreen(QtWidgets.QWidget):
         if is_connected:
             self.status_button.setText("Connected")
             self.status_button.setEnabled(True)
+            # Stop cable animation when connected and return to original position
+            if hasattr(self, 'cable_animation'):
+                self.cable_animation.stop()
+                self.cable_image.setGeometry(26, self.cable_original_y, 120, 100)
         else:
             self.status_button.setText("Connect your device")
             self.status_button.setEnabled(False)
+            # Start cable animation when not connected
+            if hasattr(self, 'cable_animation') and self.cable_animation.state() != QtCore.QAbstractAnimation.Running:
+                self.cable_animation.start()
 
