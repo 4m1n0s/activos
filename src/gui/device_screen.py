@@ -46,7 +46,7 @@ class DeviceScreen(QtWidgets.QWidget):
         
         # Phone image on the left (if exists) - reduced height by 20px (300 -> 280)
         self.phone_image = QtWidgets.QLabel(self)
-        self.phone_image.setGeometry(20, 30, 120, 280)
+        self.phone_image.setGeometry(20, 30, 132, 272)
         self.phone_image.setStyleSheet("background-color: rgba(255, 255, 255, 0);")
         phone_path = os.path.join(base_path, "assets", "hello.png")
         if os.path.exists(phone_path):
@@ -64,7 +64,7 @@ class DeviceScreen(QtWidgets.QWidget):
         
         # Device name label
         self.device_name_label = QtWidgets.QLabel("📱 Device Name", self)
-        self.device_name_label.setGeometry(160, 50, 350, 30)
+        self.device_name_label.setGeometry(170, 50, 350, 30)
         font = QtGui.QFont()
         font.setFamily("Arial")
         font.setPointSize(18)
@@ -95,14 +95,14 @@ class DeviceScreen(QtWidgets.QWidget):
         
         # UDID frame and label
         self.udid_frame = QtWidgets.QFrame(self)
-        self.udid_frame.setGeometry(160, 90, 420, 30)
+        self.udid_frame.setGeometry(170, 90, 420, 30)
         self.udid_frame.setStyleSheet("""
             background-color: rgba(0, 0, 0, 80);
             border-radius: 10px;
         """)
         
         self.udid_label = QtWidgets.QLabel("UDID: ", self)
-        self.udid_label.setGeometry(170, 90, 410, 30)
+        self.udid_label.setGeometry(180, 90, 410, 30)
         font = QtGui.QFont()
         font.setFamily("Arial")
         font.setPointSize(11)
@@ -116,14 +116,14 @@ class DeviceScreen(QtWidgets.QWidget):
         
         # iOS Version frame and label
         self.ios_frame = QtWidgets.QFrame(self)
-        self.ios_frame.setGeometry(160, 130, 420, 30)
+        self.ios_frame.setGeometry(170, 130, 420, 30)
         self.ios_frame.setStyleSheet("""
             background-color: rgba(0, 0, 0, 80);
             border-radius: 10px;
         """)
         
         self.ios_label = QtWidgets.QLabel("iOS Version: ", self)
-        self.ios_label.setGeometry(170, 130, 410, 30)
+        self.ios_label.setGeometry(180, 130, 410, 30)
         font = QtGui.QFont()
         font.setFamily("Arial")
         font.setPointSize(11)
@@ -137,14 +137,14 @@ class DeviceScreen(QtWidgets.QWidget):
         
         # Product Type frame and label
         self.product_frame = QtWidgets.QFrame(self)
-        self.product_frame.setGeometry(160, 170, 420, 30)
+        self.product_frame.setGeometry(170, 170, 420, 30)
         self.product_frame.setStyleSheet("""
             background-color: rgba(0, 0, 0, 80);
             border-radius: 10px;
         """)
         
         self.product_label = QtWidgets.QLabel("Product Type: ", self)
-        self.product_label.setGeometry(170, 170, 410, 30)
+        self.product_label.setGeometry(180, 170, 410, 30)
         font = QtGui.QFont()
         font.setFamily("Arial")
         font.setPointSize(11)
@@ -158,14 +158,14 @@ class DeviceScreen(QtWidgets.QWidget):
         
         # Activation State frame and label
         self.activation_frame = QtWidgets.QFrame(self)
-        self.activation_frame.setGeometry(160, 210, 420, 30)
+        self.activation_frame.setGeometry(170, 210, 420, 30)
         self.activation_frame.setStyleSheet("""
             background-color: rgba(0, 0, 0, 80);
             border-radius: 10px;
         """)
         
         self.activation_label = QtWidgets.QLabel("Activation Status: Unactivated", self)
-        self.activation_label.setGeometry(170, 210, 410, 30)
+        self.activation_label.setGeometry(180, 210, 410, 30)
         font = QtGui.QFont()
         font.setFamily("Arial")
         font.setPointSize(11)
@@ -179,7 +179,7 @@ class DeviceScreen(QtWidgets.QWidget):
         
         # Activation button - moved up to fill gap from removed support labels
         self.activate_button = QtWidgets.QPushButton("🚀 Activate device!", self)
-        self.activate_button.setGeometry(160, 250, 420, 35)
+        self.activate_button.setGeometry(170, 250, 420, 35)
         font = QtGui.QFont()
         font.setFamily("Arial")
         font.setPointSize(12)
@@ -195,7 +195,7 @@ class DeviceScreen(QtWidgets.QWidget):
         
         # Progress bar frame - moved up to maintain spacing
         self.pb_frame = QtWidgets.QFrame(self)
-        self.pb_frame.setGeometry(160, 295, 420, 10)
+        self.pb_frame.setGeometry(170, 295, 420, 10)
         self.pb_frame.setStyleSheet("""
             background-color: rgb(2, 33, 51);
             color: rgb(255, 255, 255);
@@ -214,7 +214,7 @@ class DeviceScreen(QtWidgets.QWidget):
         
         # Cable image at bottom (if exists) - should be below phone
         self.cable_image = QtWidgets.QLabel(self)
-        self.cable_image.setGeometry(20, 300, 120, 100)
+        self.cable_image.setGeometry(26, 276, 120, 100)
         self.cable_image.setStyleSheet("background-color: rgba(255, 255, 255, 0);")
         cable_path = os.path.join(base_path, "assets", "cable.png")
         if os.path.exists(cable_path):
