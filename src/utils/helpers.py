@@ -2,6 +2,7 @@ import os
 import sys
 import platform
 import subprocess
+from colorama import Fore
 
 
 def get_base_path():
@@ -87,3 +88,34 @@ def run_binary(binary_name, args=None, timeout=10):
 
     except Exception as e:
         return -1, "", str(e)
+
+
+def log(text: str, type: str = "info"):
+    """Log a message with color formatting."""
+    if type == "info":
+        print(f"[{Fore.CYAN}i{Fore.RESET}]: {text}")
+    elif type in ["warning", "warn"]:
+        print(f"[{Fore.YELLOW}⚠{Fore.RESET}]: {text}")
+    elif type == "error":
+        print(f"[{Fore.RED}✗{Fore.RESET}]: {text}")    
+    elif type == "success":
+        print(f"[{Fore.GREEN}✓{Fore.RESET}]: {text}")    
+    elif type == "progress":
+        print(f"[⏳]: {text}")   
+    else:
+        print(text)
+
+
+def detect_device():
+    """Read device info and return it as a dictionary."""
+    code, out, err = run_binary("ideviceinfo")
+    if code != 0:
+        log(f"Device not found. Error: {err or 'Unknown'}", "error")
+        return {}
+    
+    info = {}
+    for line in out.splitlines():
+        if ": " in line:
+            key, val = line.split(": ", 1)
+            info[key.strip()] = val.strip()
+    return info
