@@ -14,16 +14,16 @@ def get_base_path():
 
 
 def get_platform_folder():
-    system = platform.system().lower()
+    system_name = platform.system().lower()
 
-    if system == "darwin":
+    if system_name == "darwin":
         return "macos"
-    elif system == "windows":
+    elif system_name == "windows":
         return "windows"
-    elif system == "linux":
+    elif system_name == "linux":
         return "linux"
     else:
-        raise RuntimeError(f"Unsupported OS: {system}")
+        raise RuntimeError(f"Unsupported OS: {system_name}")
 
 
 def get_binary_path(binary_name):
@@ -61,13 +61,13 @@ def run_binary(binary_name, args=None, timeout=10):
             timeout=timeout
         )
 
-        return result.returncode, result.stdout, result.stderr,
+        return result.returncode, result.stdout, result.stderr
 
     except subprocess.TimeoutExpired:
         return -1, "", "Command timed out"
 
-    except Exception as e:
-        return -1, "", str(e)
+    except Exception as error:
+        return -1, "", str(error)
 
 
 def log(text: str, log_type: str = "info"):
@@ -86,14 +86,15 @@ def log(text: str, log_type: str = "info"):
 
 
 def detect_device():
-    code, out, err = run_binary("ideviceinfo")
-    if code != 0:
-        log(f"Device not found. Error: {err or 'Unknown'}", "error")
+    return_code, stdout, stderr = run_binary("ideviceinfo")
+    if return_code != 0:
+        error_message = (stderr or 'Unknown error').strip()
+        log(f"Device detection failed: {error_message}", "error")
         return {}
     
-    info = {}
-    for line in out.splitlines():
+    device_info = {}
+    for line in stdout.splitlines():
         if ": " in line:
-            key, val = line.split(": ", 1)
-            info[key.strip()] = val.strip()
-    return info
+            key, value = line.split(": ", 1)
+            device_info[key.strip()] = value.strip()
+    return device_info

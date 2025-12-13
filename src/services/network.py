@@ -1,68 +1,50 @@
-"""Network service for making API calls."""
-
 import requests
 from utils.helpers import log
 
 
 class Network:
-    """Responsible for making API calls."""
     
-    API_URL = "http://127.0.0.1:5000"
+    BASE_API_URL = "http://127.0.0.1:5000"
+    REQUEST_TIMEOUT_SECONDS = 10
     
-    def authorize(self, serial: str):
-        """Check if device is authorized for activation.
-        
-        Args:
-            serial: Device serial number
-            
-        Returns:
-            dict: Dictionary with keys:
-                - 'authorized' (bool): True if device is authorized, False otherwise
-                - 'status' (str): Status from API ('authorized' or 'not_authorized')
-                - 'message' (str): Message from API
-                - 'error' (str, optional): Error message if request failed
-        """
+    def authorize(self, serial_number):
         try:
             response = requests.post(
-                f"{self.API_URL}/authorize",
-                json={"serial": serial},
-                timeout=10
+                f"{self.BASE_API_URL}/authorize",
+                json={"serial": serial_number},
+                timeout=self.REQUEST_TIMEOUT_SECONDS
             )
             
-            # Parse JSON response
-            data = response.json()
-            
-            # Check if authorized based on status code and response status
-            is_authorized = response.status_code == 200 and data.get('status') == 'authorized'
+            response_data = response.json()
+            is_authorized = response.status_code == 200 and response_data.get('status') == 'authorized'
             
             return {
                 'authorized': is_authorized,
-                'status': data.get('status', 'unknown'),
-                'message': data.get('message', ''),
-                'serial': data.get('serial', serial)
+                'status': response_data.get('status', 'unknown'),
+                'message': response_data.get('message', ''),
+                'serial': response_data.get('serial', serial_number)
             }
         except requests.exceptions.Timeout:
-            log("Authorization request timed out", "error")
+            log("Authorization server request timed out", "error")
             return {
                 'authorized': False,
                 'status': 'error',
                 'message': 'Request timed out',
                 'error': 'Connection timeout'
             }
-        except requests.exceptions.RequestException as e:
-            log(f"Authorization request failed: {e}", "error")
+        except requests.exceptions.RequestException as error:
+            log(f"Failed to connect to authorization server: {error}", "error")
             return {
                 'authorized': False,
                 'status': 'error',
                 'message': 'Failed to connect to authorization server',
-                'error': str(e)
+                'error': str(error)
             }
-        except Exception as e:
-            log(f"Error parsing authorization response: {e}", "error")
+        except Exception as error:
+            log(f"Invalid response from authorization server: {error}", "error")
             return {
                 'authorized': False,
                 'status': 'error',
                 'message': 'Invalid response from server',
-                'error': str(e)
+                'error': str(error)
             }
-

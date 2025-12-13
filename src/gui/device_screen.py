@@ -1,22 +1,22 @@
 import os
 import webbrowser
-from utils.helpers import run_binary, get_base_path
+from utils.helpers import get_base_path
 from PyQt5 import QtWidgets, QtGui, QtCore
 from services.activator import Activator
 
 
 class DeviceScreen(QtWidgets.QWidget):
-    # Purchase URL - update this with your actual purchase URL
     PURCHASE_URL = "https://example.com/purchase"
+    PROGRESS_WIDTH_MULTIPLIER = 4.2
+    NAVIGATION_DELAY_MS = 500
     
-    def __init__(self, stacked_widget, done_widget, watcher=None):
+    def __init__(self, stacked_widget, done_screen, device_watcher=None):
         super().__init__()
         self.stacked_widget = stacked_widget
-        self.done_widget = done_widget
-        self.watcher = watcher  # Device watcher instance
-        self.labels = {}
+        self.done_screen = done_screen
+        self.device_watcher = device_watcher
         self.device_info = {}
-        self.activator = Activator()
+        self.activator_service = Activator()
         self._build_ui()
     
     def _build_ui(self):
@@ -189,7 +189,7 @@ class DeviceScreen(QtWidgets.QWidget):
         shadow.setOffset(2, 2)
         self.activate_button.setGraphicsEffect(shadow)
         
-        self.activate_button.clicked.connect(self.on_activate)
+        self.activate_button.clicked.connect(self._on_activate_clicked)
     
     def _setup_progress_bar(self):
         self.progress_frame = QtWidgets.QFrame(self)
@@ -233,25 +233,43 @@ class DeviceScreen(QtWidgets.QWidget):
         self.activate_button.raise_()
         self.progress_frame.raise_()
     
-    def update_device_info(self, device_info):
-        self.device_info = device_info
-        
-        device_name = device_info.get('DeviceName', 'Unknown Device')
-        serial = device_info.get('SerialNumber', 'Unknown')
-        ios_version = device_info.get('ProductVersion', 'Unknown')
-        product_type = device_info.get('ProductType', 'Unknown')
-        activation_state = device_info.get('ActivationState', 'Unknown')
-        is_supported = device_info.get('IsSupported', False)
-        is_authorized = device_info.get('IsAuthorized', False)
-        auth_message = device_info.get('AuthorizationMessage', '')
-        
-        self.device_name_label.setText(device_name)
-        self.serial_label.setText(f"Serial: {serial}")
-        self.ios_label.setText(f"iOS Version: {ios_version}")
-        self.product_label.setText(f"Product Type: {product_type}")
-        self.activation_label.setText(f"Activation Status: {activation_state}")
-        
-        # Support badge only reflects iOS version support (not authorization)
+    def _get_default_button_style(self):
+        return """
+            QPushButton {
+                background-color: rgba(0, 0, 0, 150);
+                color: rgb(255, 255, 255);
+                border-radius: 15px;
+                padding: 8px;
+            }
+            QPushButton:hover:enabled {
+                background-color: rgba(0, 0, 0, 200);
+            }
+        """
+    
+    def _get_unsupported_button_style(self):
+        return """
+            QPushButton {
+                background-color: rgba(0, 0, 0, 100);
+                color: rgba(255, 255, 255, 150);
+                border-radius: 15px;
+                padding: 8px;
+            }
+        """
+    
+    def _get_unauthorized_button_style(self):
+        return """
+            QPushButton {
+                background-color: rgba(255, 165, 0, 200);
+                color: rgb(255, 255, 255);
+                border-radius: 15px;
+                padding: 8px;
+            }
+            QPushButton:hover:enabled {
+                background-color: rgba(255, 165, 0, 250);
+            }
+        """
+    
+    def _update_support_badge(self, is_supported):
         if is_supported:
             self.support_badge.setText("SUPPORTED")
             self.support_badge.setStyleSheet("""
@@ -268,113 +286,83 @@ class DeviceScreen(QtWidgets.QWidget):
                 border-radius: 12px;
                 padding: 2px 8px;
             """)
-        
-        # Button logic: check both support and authorization
+    
+    def _update_activate_button_state(self, is_supported, is_authorized):
         if not is_supported:
             self.activate_button.setText("Unsupported")
             self.activate_button.setEnabled(False)
-            self.activate_button.setStyleSheet("""
-                QPushButton {
-                    background-color: rgba(0, 0, 0, 100);
-                    color: rgba(255, 255, 255, 150);
-                    border-radius: 15px;
-                    padding: 8px;
-                }
-            """)
+            self.activate_button.setStyleSheet(self._get_unsupported_button_style())
         elif not is_authorized:
-            # Device is supported but not authorized - show purchase button
             self.activate_button.setText("Unauthorized (Purchase)")
             self.activate_button.setEnabled(True)
-            self.activate_button.setStyleSheet("""
-                QPushButton {
-                    background-color: rgba(255, 165, 0, 200);
-                    color: rgb(255, 255, 255);
-                    border-radius: 15px;
-                    padding: 8px;
-                }
-                QPushButton:hover:enabled {
-                    background-color: rgba(255, 165, 0, 250);
-                }
-            """)
+            self.activate_button.setStyleSheet(self._get_unauthorized_button_style())
         else:
-            # Device is supported and authorized
             self.activate_button.setText("Activate device!")
             self.activate_button.setEnabled(True)
-            self.activate_button.setStyleSheet("""
-                QPushButton {
-                    background-color: rgba(0, 0, 0, 150);
-                    color: rgb(255, 255, 255);
-                    border-radius: 15px;
-                    padding: 8px;
-                }
-                QPushButton:hover:enabled {
-                    background-color: rgba(0, 0, 0, 200);
-                }
-            """)
+            self.activate_button.setStyleSheet(self._get_default_button_style())
+    
+    def update_device_info(self, device_info):
+        self.device_info = device_info
+        
+        device_name = device_info.get('DeviceName', 'Unknown Device')
+        serial_number = device_info.get('SerialNumber', 'Unknown')
+        ios_version = device_info.get('ProductVersion', 'Unknown')
+        product_type = device_info.get('ProductType', 'Unknown')
+        activation_state = device_info.get('ActivationState', 'Unknown')
+        is_supported = device_info.get('IsSupported', False)
+        is_authorized = device_info.get('IsAuthorized', False)
+        
+        self.device_name_label.setText(device_name)
+        self.serial_label.setText(f"Serial: {serial_number}")
+        self.ios_label.setText(f"iOS Version: {ios_version}")
+        self.product_label.setText(f"Product Type: {product_type}")
+        self.activation_label.setText(f"Activation Status: {activation_state}")
+        
+        self._update_support_badge(is_supported)
+        self._update_activate_button_state(is_supported, is_authorized)
     
     def set_progress(self, progress):
         self.progress_frame.show()
-        new_width = int(progress * 4.2)
+        new_width = int(progress * self.PROGRESS_WIDTH_MULTIPLIER)
         self.progress_bar.setGeometry(0, 0, new_width, 10)
     
     def reset_progress(self):
-        """Reset and hide the progress bar."""
         self.progress_frame.hide()
         self.progress_bar.setGeometry(0, 0, 0, 10)
     
-    def on_activate(self):
-        """Handle activate button click."""
+    def _on_activate_clicked(self):
         is_authorized = self.device_info.get('IsAuthorized', False)
         is_supported = self.device_info.get('IsSupported', False)
         
-        # If device is supported but not authorized, open purchase URL
         if is_supported and not is_authorized:
             webbrowser.open(self.PURCHASE_URL)
             return
         
-        # Otherwise, proceed with activation
         self.activate_button.setText("Processing...")
         self.activate_button.setEnabled(False)
         
-        # Pause watcher during activation to prevent false device change detection
-        # (device will reboot during activation)
-        if self.watcher:
-            self.watcher.pause()
+        if self.device_watcher:
+            self.device_watcher.pause()
         
-        # Start the activation process
-        self.activator.run(
+        self.activator_service.run(
             progress_callback=self._on_progress_update,
             completion_callback=self._on_activation_complete
         )
     
     def _on_progress_update(self, progress):
-        """Handle progress updates from the activator."""
         self.set_progress(progress)
     
     def _on_activation_complete(self):
-        """Handle activation completion."""
-        # Resume watcher after activation completes
-        # (device may have rebooted, but watcher will handle it with grace period)
-        if self.watcher:
-            self.watcher.resume()
+        if self.device_watcher:
+            self.device_watcher.resume()
         
-        # Reset button state and text
         self.activate_button.setText("Activate device!")
         self.activate_button.setEnabled(True)
-        self.activate_button.setStyleSheet("""
-            QPushButton {
-                background-color: rgba(0, 0, 0, 150);
-                color: rgb(255, 255, 255);
-                border-radius: 15px;
-                padding: 8px;
-            }
-            QPushButton:hover:enabled {
-                background-color: rgba(0, 0, 0, 200);
-            }
-        """)
+        self.activate_button.setStyleSheet(self._get_default_button_style())
         
-        # Reset progress bar
         self.reset_progress()
         
-        # Navigate to done screen after a short delay
-        QtCore.QTimer.singleShot(500, lambda: self.stacked_widget.setCurrentWidget(self.done_widget))
+        QtCore.QTimer.singleShot(
+            self.NAVIGATION_DELAY_MS,
+            lambda: self.stacked_widget.setCurrentWidget(self.done_screen)
+        )

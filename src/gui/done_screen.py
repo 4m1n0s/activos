@@ -5,10 +5,10 @@ from utils.helpers import get_base_path
 
 class DoneScreen(QtWidgets.QWidget):
     
-    def __init__(self, stacked_widget, intro_widget):
+    def __init__(self, stacked_widget, intro_screen):
         super().__init__()
         self.stacked_widget = stacked_widget
-        self.intro_widget = intro_widget
+        self.intro_screen = intro_screen
         self._build_ui()
     
     def _build_ui(self):
@@ -133,7 +133,11 @@ class DoneScreen(QtWidgets.QWidget):
         shadow.setOffset(2, 2)
         self.back_button.setGraphicsEffect(shadow)
         
-        self.back_button.clicked.connect(lambda: self.stacked_widget.setCurrentWidget(self.intro_widget))
+        self.back_button.clicked.connect(self._on_back_clicked)
+    
+    def _on_back_clicked(self):
+        if self.intro_screen and self.stacked_widget:
+            self.stacked_widget.setCurrentWidget(self.intro_screen)
     
     def _setup_cable_image(self, base_path):
         self.cable_image = QtWidgets.QLabel(self)

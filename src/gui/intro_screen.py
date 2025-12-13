@@ -5,10 +5,13 @@ from utils.helpers import get_base_path
 
 class IntroScreen(QtWidgets.QWidget):
     
-    def __init__(self, stacked_widget, device_widget):
+    CABLE_ANIMATION_DURATION_MS = 2000
+    CABLE_ANIMATION_OFFSET = 10
+    
+    def __init__(self, stacked_widget, device_screen):
         super().__init__()
         self.stacked_widget = stacked_widget
-        self.device_widget = device_widget
+        self.device_screen = device_screen
         self._build_ui()
     
     def _build_ui(self):
@@ -137,8 +140,8 @@ class IntroScreen(QtWidgets.QWidget):
         self.status_button.clicked.connect(self._on_status_clicked)
     
     def _on_status_clicked(self):
-        if self.device_widget:
-            self.stacked_widget.setCurrentWidget(self.device_widget)
+        if self.device_screen:
+            self.stacked_widget.setCurrentWidget(self.device_screen)
     
     def _setup_cable_image(self, base_path):
         self.cable_image = QtWidgets.QLabel(self)
@@ -152,9 +155,13 @@ class IntroScreen(QtWidgets.QWidget):
             self.cable_image.setScaledContents(True)
         
         self.cable_animation = QtCore.QPropertyAnimation(self.cable_image, b"geometry")
-        self.cable_animation.setDuration(2000)
-        self.cable_animation.setStartValue(QtCore.QRect(26, self.cable_original_y + 10, 120, 100))
-        self.cable_animation.setEndValue(QtCore.QRect(26, self.cable_original_y - 10, 120, 100))
+        self.cable_animation.setDuration(self.CABLE_ANIMATION_DURATION_MS)
+        self.cable_animation.setStartValue(
+            QtCore.QRect(26, self.cable_original_y + self.CABLE_ANIMATION_OFFSET, 120, 100)
+        )
+        self.cable_animation.setEndValue(
+            QtCore.QRect(26, self.cable_original_y - self.CABLE_ANIMATION_OFFSET, 120, 100)
+        )
         self.cable_animation.setEasingCurve(QtCore.QEasingCurve.InOutSine)
         self.cable_animation.setLoopCount(-1)
         self.cable_animation.start()
@@ -167,8 +174,8 @@ class IntroScreen(QtWidgets.QWidget):
         self.instruction_label.raise_()
         self.status_button.raise_()
     
-    def update_status(self, text):
-        is_connected = "Connected" in text or text.lower().startswith("connected")
+    def update_status(self, status_text):
+        is_connected = "Connected" in status_text or status_text.lower().startswith("connected")
         
         if is_connected:
             self.status_button.setText("Connected")
@@ -181,4 +188,3 @@ class IntroScreen(QtWidgets.QWidget):
             self.status_button.setEnabled(False)
             if hasattr(self, 'cable_animation') and self.cable_animation.state() != QtCore.QAbstractAnimation.Running:
                 self.cable_animation.start()
-
