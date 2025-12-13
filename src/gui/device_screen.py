@@ -46,25 +46,28 @@ class DeviceScreen(QtWidgets.QWidget):
         
         # Phone image on the left (if exists) - reduced height by 20px (300 -> 280)
         self.phone_image = QtWidgets.QLabel(self)
-        self.phone_image.setGeometry(20, 30, 132, 272)
+        self.phone_image.setGeometry(20, 30, 132, 282)
         self.phone_image.setStyleSheet("background-color: rgba(255, 255, 255, 0);")
         phone_path = os.path.join(base_path, "assets", "hello.png")
         if os.path.exists(phone_path):
             self.phone_image.setPixmap(QtGui.QPixmap(phone_path))
             self.phone_image.setScaledContents(True)
         
-        # Logo in top right (if exists)
+        # Logo centered at top (if exists)
         self.logo_label = QtWidgets.QLabel(self)
-        self.logo_label.setGeometry(450, 5, 140, 50)
+        # Center horizontally: (600 - 150) / 2 = 225
+        # Position at top with 15px margin below: y=5, height=60, so bottom at 65, margin below starts at 65
+        self.logo_label.setGeometry(280, 5, 180, 80)
         self.logo_label.setStyleSheet("background-color: rgba(255, 255, 255, 0);")
+        self.logo_label.setAlignment(QtCore.Qt.AlignCenter)
         logo_path = os.path.join(base_path, "assets", "logo.png")
         if os.path.exists(logo_path):
             self.logo_label.setPixmap(QtGui.QPixmap(logo_path))
             self.logo_label.setScaledContents(True)
         
-        # Device name label
+        # Device name label - moved down to respect logo margin
         self.device_name_label = QtWidgets.QLabel("📱 Device Name", self)
-        self.device_name_label.setGeometry(170, 50, 350, 30)
+        self.device_name_label.setGeometry(170, 80, 350, 30)
         font = QtGui.QFont()
         font.setFamily("Arial")
         font.setPointSize(18)
@@ -78,7 +81,7 @@ class DeviceScreen(QtWidgets.QWidget):
         
         # Support status badge - positioned next to device name
         self.support_badge = QtWidgets.QLabel("", self)
-        self.support_badge.setGeometry(520, 50, 60, 25)
+        self.support_badge.setGeometry(520, 80, 60, 25)
         font = QtGui.QFont()
         font.setFamily("Arial")
         font.setPointSize(9)
@@ -95,14 +98,14 @@ class DeviceScreen(QtWidgets.QWidget):
         
         # UDID frame and label
         self.udid_frame = QtWidgets.QFrame(self)
-        self.udid_frame.setGeometry(170, 90, 420, 30)
+        self.udid_frame.setGeometry(170, 120, 410, 30)
         self.udid_frame.setStyleSheet("""
             background-color: rgba(0, 0, 0, 80);
             border-radius: 10px;
         """)
         
         self.udid_label = QtWidgets.QLabel("UDID: ", self)
-        self.udid_label.setGeometry(180, 90, 410, 30)
+        self.udid_label.setGeometry(180, 120, 400, 30)
         font = QtGui.QFont()
         font.setFamily("Arial")
         font.setPointSize(11)
@@ -116,14 +119,14 @@ class DeviceScreen(QtWidgets.QWidget):
         
         # iOS Version frame and label
         self.ios_frame = QtWidgets.QFrame(self)
-        self.ios_frame.setGeometry(170, 130, 420, 30)
+        self.ios_frame.setGeometry(170, 160, 410, 30)
         self.ios_frame.setStyleSheet("""
             background-color: rgba(0, 0, 0, 80);
             border-radius: 10px;
         """)
         
         self.ios_label = QtWidgets.QLabel("iOS Version: ", self)
-        self.ios_label.setGeometry(180, 130, 410, 30)
+        self.ios_label.setGeometry(180, 160, 400, 30)
         font = QtGui.QFont()
         font.setFamily("Arial")
         font.setPointSize(11)
@@ -137,14 +140,14 @@ class DeviceScreen(QtWidgets.QWidget):
         
         # Product Type frame and label
         self.product_frame = QtWidgets.QFrame(self)
-        self.product_frame.setGeometry(170, 170, 420, 30)
+        self.product_frame.setGeometry(170, 200, 410, 30)
         self.product_frame.setStyleSheet("""
             background-color: rgba(0, 0, 0, 80);
             border-radius: 10px;
         """)
         
         self.product_label = QtWidgets.QLabel("Product Type: ", self)
-        self.product_label.setGeometry(180, 170, 410, 30)
+        self.product_label.setGeometry(180, 200, 400, 30)
         font = QtGui.QFont()
         font.setFamily("Arial")
         font.setPointSize(11)
@@ -158,14 +161,14 @@ class DeviceScreen(QtWidgets.QWidget):
         
         # Activation State frame and label
         self.activation_frame = QtWidgets.QFrame(self)
-        self.activation_frame.setGeometry(170, 210, 420, 30)
+        self.activation_frame.setGeometry(170, 240, 410, 30)
         self.activation_frame.setStyleSheet("""
             background-color: rgba(0, 0, 0, 80);
             border-radius: 10px;
         """)
         
         self.activation_label = QtWidgets.QLabel("Activation Status: Unactivated", self)
-        self.activation_label.setGeometry(180, 210, 410, 30)
+        self.activation_label.setGeometry(180, 240, 400, 30)
         font = QtGui.QFont()
         font.setFamily("Arial")
         font.setPointSize(11)
@@ -179,7 +182,7 @@ class DeviceScreen(QtWidgets.QWidget):
         
         # Activation button - moved up to fill gap from removed support labels
         self.activate_button = QtWidgets.QPushButton("🚀 Activate device!", self)
-        self.activate_button.setGeometry(170, 250, 420, 35)
+        self.activate_button.setGeometry(170, 280, 410, 35)
         font = QtGui.QFont()
         font.setFamily("Arial")
         font.setPointSize(12)
@@ -195,7 +198,7 @@ class DeviceScreen(QtWidgets.QWidget):
         
         # Progress bar frame - moved up to maintain spacing
         self.pb_frame = QtWidgets.QFrame(self)
-        self.pb_frame.setGeometry(170, 295, 420, 10)
+        self.pb_frame.setGeometry(170, 325, 410, 10)
         self.pb_frame.setStyleSheet("""
             background-color: rgb(2, 33, 51);
             color: rgb(255, 255, 255);
@@ -214,7 +217,7 @@ class DeviceScreen(QtWidgets.QWidget):
         
         # Cable image at bottom (if exists) - should be below phone
         self.cable_image = QtWidgets.QLabel(self)
-        self.cable_image.setGeometry(26, 276, 120, 100)
+        self.cable_image.setGeometry(26, 286, 120, 100)
         self.cable_image.setStyleSheet("background-color: rgba(255, 255, 255, 0);")
         cable_path = os.path.join(base_path, "assets", "cable.png")
         if os.path.exists(cable_path):

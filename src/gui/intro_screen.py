@@ -54,7 +54,7 @@ class IntroScreen(QtWidgets.QWidget):
         
         # Logo (if exists) - top layer
         self.logo_label = QtWidgets.QLabel(self)
-        self.logo_label.setGeometry(40, 50, 200, 70)
+        self.logo_label.setGeometry(40, 50, 180, 80)
         self.logo_label.setStyleSheet("background-color: rgba(255, 255, 255, 0);")
         logo_path = os.path.join(base_path, "assets", "logo.png")
         if os.path.exists(logo_path):
@@ -83,8 +83,8 @@ class IntroScreen(QtWidgets.QWidget):
         
         # Welcome description - with text shadow for better readability
         self.desc_label = QtWidgets.QLabel(
-            "Welcome to Activos! This tool will help you bypass iCloud on iPhone Xr - 16 Pro Max "
-            "(iOS 18.7.2 and iOS 26.1). To get started, connect your device.",
+            "This tool will help you bypass iCloud on iOS Version 26.2b1 or earlier"
+            "To get started, connect your device.",
             self
         )
         self.desc_label.setGeometry(40, 170, 520, 60)
