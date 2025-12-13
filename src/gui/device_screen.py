@@ -1,6 +1,7 @@
 import os
 from utils.helpers import run_binary, get_base_path
 from PyQt5 import QtWidgets, QtGui, QtCore
+from services.activator import Activator
 
 
 class DeviceScreen(QtWidgets.QWidget):
@@ -11,6 +12,7 @@ class DeviceScreen(QtWidgets.QWidget):
         self.done_widget = done_widget
         self.labels = {}
         self.device_info = {}
+        self.activator = Activator()
         self._build_ui()
     
     def _build_ui(self):
@@ -90,18 +92,18 @@ class DeviceScreen(QtWidgets.QWidget):
         """)
     
     def _setup_info_fields(self):
-        self.udid_frame = QtWidgets.QFrame(self)
-        self.udid_frame.setGeometry(170, 120, 410, 30)
-        self.udid_frame.setStyleSheet("""
+        self.serial_frame = QtWidgets.QFrame(self)
+        self.serial_frame.setGeometry(170, 120, 410, 30)
+        self.serial_frame.setStyleSheet("""
             background-color: rgba(0, 0, 0, 80);
             border-radius: 10px;
         """)
         
-        self.udid_label = QtWidgets.QLabel("UDID: ", self)
-        self.udid_label.setGeometry(180, 120, 400, 30)
+        self.serial_label = QtWidgets.QLabel("Serial: ", self)
+        self.serial_label.setGeometry(180, 120, 400, 30)
         font = QtGui.QFont("Arial", 11, QtGui.QFont.Bold)
-        self.udid_label.setFont(font)
-        self.udid_label.setStyleSheet("""
+        self.serial_label.setFont(font)
+        self.serial_label.setStyleSheet("""
             color: rgb(255, 255, 255);
             background-color: rgba(255, 255, 255, 0);
         """)
@@ -216,8 +218,8 @@ class DeviceScreen(QtWidgets.QWidget):
         self.logo_label.raise_()
         self.device_name_label.raise_()
         self.support_badge.raise_()
-        self.udid_frame.raise_()
-        self.udid_label.raise_()
+        self.serial_frame.raise_()
+        self.serial_label.raise_()
         self.ios_frame.raise_()
         self.ios_label.raise_()
         self.product_frame.raise_()
@@ -231,14 +233,14 @@ class DeviceScreen(QtWidgets.QWidget):
         self.device_info = device_info
         
         device_name = device_info.get('DeviceName', 'Unknown Device')
-        udid = device_info.get('UniqueDeviceID', 'Unknown')
+        serial = device_info.get('SerialNumber', 'Unknown')
         ios_version = device_info.get('ProductVersion', 'Unknown')
         product_type = device_info.get('ProductType', 'Unknown')
         activation_state = device_info.get('ActivationState', 'Unknown')
         is_supported = device_info.get('IsSupported', False)
         
         self.device_name_label.setText(device_name)
-        self.udid_label.setText(f"UDID: {udid}")
+        self.serial_label.setText(f"Serial: {serial}")
         self.ios_label.setText(f"iOS Version: {ios_version}")
         self.product_label.setText(f"Product Type: {product_type}")
         self.activation_label.setText(f"Activation Status: {activation_state}")
@@ -288,6 +290,45 @@ class DeviceScreen(QtWidgets.QWidget):
         new_width = int(progress * 4.2)
         self.progress_bar.setGeometry(0, 0, new_width, 10)
     
+    def reset_progress(self):
+        """Reset and hide the progress bar."""
+        self.progress_frame.hide()
+        self.progress_bar.setGeometry(0, 0, 0, 10)
+    
     def on_activate(self):
+        """Handle activate button click."""
         self.activate_button.setText("Processing...")
-        self.set_progress(50)
+        self.activate_button.setEnabled(False)
+        
+        # Start the activation process
+        self.activator.run(
+            progress_callback=self._on_progress_update,
+            completion_callback=self._on_activation_complete
+        )
+    
+    def _on_progress_update(self, progress):
+        """Handle progress updates from the activator."""
+        self.set_progress(progress)
+    
+    def _on_activation_complete(self):
+        """Handle activation completion."""
+        # Reset button state and text
+        self.activate_button.setText("Activate device!")
+        self.activate_button.setEnabled(True)
+        self.activate_button.setStyleSheet("""
+            QPushButton {
+                background-color: rgba(0, 0, 0, 150);
+                color: rgb(255, 255, 255);
+                border-radius: 15px;
+                padding: 8px;
+            }
+            QPushButton:hover:enabled {
+                background-color: rgba(0, 0, 0, 200);
+            }
+        """)
+        
+        # Reset progress bar
+        self.reset_progress()
+        
+        # Navigate to done screen after a short delay
+        QtCore.QTimer.singleShot(500, lambda: self.stacked_widget.setCurrentWidget(self.done_widget))

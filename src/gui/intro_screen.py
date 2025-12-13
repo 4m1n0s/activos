@@ -57,7 +57,7 @@ class IntroScreen(QtWidgets.QWidget):
     
     def _setup_title(self):
         self.title_label = QtWidgets.QLabel("Welcome to Activos A12+", self)
-        self.title_label.setGeometry(185, 130, 400, 30)
+        self.title_label.setGeometry(185, 120, 400, 30)
         
         font = QtGui.QFont("Arial", 20, QtGui.QFont.Bold)
         self.title_label.setFont(font)
@@ -75,7 +75,7 @@ class IntroScreen(QtWidgets.QWidget):
             "This tool will help you bypass iCloud on iOS Version 26.2b1 or earlier.",
             self
         )
-        self.desc_label.setGeometry(185, 170, 400, 40)
+        self.desc_label.setGeometry(185, 140, 400, 40)
         
         font = QtGui.QFont("Arial", 10, QtGui.QFont.Bold)
         self.desc_label.setFont(font)
