@@ -1,6 +1,7 @@
 """Device service for communication with devices."""
 
 from utils.helpers import run_binary, log
+from services.network import Network
 
 
 class Device:
@@ -204,6 +205,7 @@ class Device:
     
     def __init__(self):
         self.device_info = {}
+        self.network = Network()
     
     def is_connected(self):
         """Check if a device is connected.
@@ -255,6 +257,25 @@ class Device:
         # Determine support status
         ios_version = info.get('ProductVersion', '')
         info['IsSupported'] = self.is_supported(ios_version)
+        
+        # Check device authorization
+        serial = info.get('SerialNumber', '')
+        if serial:
+            log(f"Checking authorization for device: {serial}", "info")
+            auth_result = self.network.authorize(serial)
+            info['AuthorizationStatus'] = auth_result.get('status', 'unknown')
+            info['IsAuthorized'] = auth_result.get('authorized', False)
+            info['AuthorizationMessage'] = auth_result.get('message', '')
+            
+            if auth_result.get('authorized'):
+                log(f"Device {serial} is authorized", "success")
+            else:
+                log(f"Device {serial} is not authorized: {auth_result.get('message', 'Unknown error')}", "warning")
+        else:
+            log("No serial number found, skipping authorization check", "warning")
+            info['IsAuthorized'] = False
+            info['AuthorizationStatus'] = 'error'
+            info['AuthorizationMessage'] = 'No serial number available'
         
         self.device_info = info
         return info

@@ -52,6 +52,7 @@ class AppWindow:
         if self.device.is_connected():
             log("Device Connected!", "success")
             device_info = self.device.detect()
+            
             if self.device_widget:
                 self.device_widget.update_device_info(device_info)
             if self.intro_widget:

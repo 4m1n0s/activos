@@ -1,10 +1,13 @@
 import os
+import webbrowser
 from utils.helpers import run_binary, get_base_path
 from PyQt5 import QtWidgets, QtGui, QtCore
 from services.activator import Activator
 
 
 class DeviceScreen(QtWidgets.QWidget):
+    # Purchase URL - update this with your actual purchase URL
+    PURCHASE_URL = "https://example.com/purchase"
     
     def __init__(self, stacked_widget, done_widget):
         super().__init__()
@@ -238,6 +241,8 @@ class DeviceScreen(QtWidgets.QWidget):
         product_type = device_info.get('ProductType', 'Unknown')
         activation_state = device_info.get('ActivationState', 'Unknown')
         is_supported = device_info.get('IsSupported', False)
+        is_authorized = device_info.get('IsAuthorized', False)
+        auth_message = device_info.get('AuthorizationMessage', '')
         
         self.device_name_label.setText(device_name)
         self.serial_label.setText(f"Serial: {serial}")
@@ -245,6 +250,7 @@ class DeviceScreen(QtWidgets.QWidget):
         self.product_label.setText(f"Product Type: {product_type}")
         self.activation_label.setText(f"Activation Status: {activation_state}")
         
+        # Support badge only reflects iOS version support (not authorization)
         if is_supported:
             self.support_badge.setText("SUPPORTED")
             self.support_badge.setStyleSheet("""
@@ -253,6 +259,44 @@ class DeviceScreen(QtWidgets.QWidget):
                 border-radius: 12px;
                 padding: 2px 8px;
             """)
+        else:
+            self.support_badge.setText("UNSUPPORTED")
+            self.support_badge.setStyleSheet("""
+                color: rgb(255, 255, 255);
+                background-color: rgba(252, 0, 6, 200);
+                border-radius: 12px;
+                padding: 2px 8px;
+            """)
+        
+        # Button logic: check both support and authorization
+        if not is_supported:
+            self.activate_button.setText("Unsupported")
+            self.activate_button.setEnabled(False)
+            self.activate_button.setStyleSheet("""
+                QPushButton {
+                    background-color: rgba(0, 0, 0, 100);
+                    color: rgba(255, 255, 255, 150);
+                    border-radius: 15px;
+                    padding: 8px;
+                }
+            """)
+        elif not is_authorized:
+            # Device is supported but not authorized - show purchase button
+            self.activate_button.setText("Unauthorized (Purchase)")
+            self.activate_button.setEnabled(True)
+            self.activate_button.setStyleSheet("""
+                QPushButton {
+                    background-color: rgba(255, 165, 0, 200);
+                    color: rgb(255, 255, 255);
+                    border-radius: 15px;
+                    padding: 8px;
+                }
+                QPushButton:hover:enabled {
+                    background-color: rgba(255, 165, 0, 250);
+                }
+            """)
+        else:
+            # Device is supported and authorized
             self.activate_button.setText("Activate device!")
             self.activate_button.setEnabled(True)
             self.activate_button.setStyleSheet("""
@@ -264,24 +308,6 @@ class DeviceScreen(QtWidgets.QWidget):
                 }
                 QPushButton:hover:enabled {
                     background-color: rgba(0, 0, 0, 200);
-                }
-            """)
-        else:
-            self.support_badge.setText("UNSUPPORTED")
-            self.support_badge.setStyleSheet("""
-                color: rgb(255, 255, 255);
-                background-color: rgba(252, 0, 6, 200);
-                border-radius: 12px;
-                padding: 2px 8px;
-            """)
-            self.activate_button.setText("Unsupported")
-            self.activate_button.setEnabled(False)
-            self.activate_button.setStyleSheet("""
-                QPushButton {
-                    background-color: rgba(0, 0, 0, 100);
-                    color: rgba(255, 255, 255, 150);
-                    border-radius: 15px;
-                    padding: 8px;
                 }
             """)
     
@@ -297,6 +323,15 @@ class DeviceScreen(QtWidgets.QWidget):
     
     def on_activate(self):
         """Handle activate button click."""
+        is_authorized = self.device_info.get('IsAuthorized', False)
+        is_supported = self.device_info.get('IsSupported', False)
+        
+        # If device is supported but not authorized, open purchase URL
+        if is_supported and not is_authorized:
+            webbrowser.open(self.PURCHASE_URL)
+            return
+        
+        # Otherwise, proceed with activation
         self.activate_button.setText("Processing...")
         self.activate_button.setEnabled(False)
         
