@@ -4,7 +4,6 @@ from utils.helpers import get_base_path
 
 
 class DoneScreen(QtWidgets.QWidget):
-    """Done/completion screen."""
     
     def __init__(self, stacked_widget, intro_widget):
         super().__init__()
@@ -27,16 +26,14 @@ class DoneScreen(QtWidgets.QWidget):
         self._setup_z_order()
     
     def paintEvent(self, event):
-        """Override paintEvent to draw gradient background."""
         painter = QtGui.QPainter(self)
         gradient = QtGui.QLinearGradient(0, 0, 0, self.height())
-        gradient.setColorAt(0, QtGui.QColor(13, 27, 42))  # Dark blue at top
-        gradient.setColorAt(1, QtGui.QColor(25, 45, 65))  # Lighter blue at bottom
+        gradient.setColorAt(0, QtGui.QColor(13, 27, 42))
+        gradient.setColorAt(1, QtGui.QColor(25, 45, 65))
         painter.fillRect(self.rect(), gradient)
         super().paintEvent(event)
     
     def _setup_phone_image(self, base_path):
-        """Setup phone image on the left."""
         self.phone_image = QtWidgets.QLabel(self)
         self.phone_image.setGeometry(20, 30, 132, 282)
         self.phone_image.setStyleSheet("background-color: rgba(255, 255, 255, 0);")
@@ -47,10 +44,7 @@ class DoneScreen(QtWidgets.QWidget):
             self.phone_image.setScaledContents(True)
     
     def _setup_logo(self, base_path):
-        """Setup logo at top center of right part."""
         self.logo_label = QtWidgets.QLabel(self)
-        # Center in right part: phone ends at 152, right area starts at 170, width=430, center at 385
-        # Logo width=180, so x = 385 - 90 = 295
         self.logo_label.setGeometry(295, 5, 180, 80)
         self.logo_label.setStyleSheet("background-color: rgba(255, 255, 255, 0);")
         self.logo_label.setAlignment(QtCore.Qt.AlignCenter)
@@ -61,10 +55,7 @@ class DoneScreen(QtWidgets.QWidget):
             self.logo_label.setScaledContents(True)
     
     def _setup_done_title(self):
-        """Setup done title."""
         self.done_label = QtWidgets.QLabel("Device Activated!", self)
-        # Center in right part: phone ends at 152, right area starts at 170, width=430, center at 385
-        # Title width=400, so x = 385 - 200 = 185
         self.done_label.setGeometry(185, 110, 400, 30)
         
         font = QtGui.QFont("Arial", 20, QtGui.QFont.Bold)
@@ -79,13 +70,10 @@ class DoneScreen(QtWidgets.QWidget):
         self.done_label.setGraphicsEffect(shadow)
     
     def _setup_message(self):
-        """Setup completion message."""
         self.message_label = QtWidgets.QLabel(
             "Your device has been successfully activated!",
             self
         )
-        # Center in right part: phone ends at 152, right area starts at 170, width=430, center at 385
-        # Message width=400, so x = 385 - 200 = 185
         self.message_label.setGeometry(185, 140, 400, 25)
         
         font = QtGui.QFont("Arial", 10, QtGui.QFont.Bold)
@@ -99,13 +87,10 @@ class DoneScreen(QtWidgets.QWidget):
         shadow.setOffset(1, 1)
         self.message_label.setGraphicsEffect(shadow)
 
-        # Additional instruction label
         self.instruction_label = QtWidgets.QLabel(
             "If you encounter any issues, please run the bypass process again.",
             self
         )
-        # Center in right part: phone ends at 152, right area starts at 170, width=430, center at 385
-        # Instruction width=400, so x = 385 - 200 = 185
         self.instruction_label.setGeometry(185, 190, 400, 25)
         
         font = QtGui.QFont("Arial", 10, QtGui.QFont.Bold)
@@ -120,10 +105,7 @@ class DoneScreen(QtWidgets.QWidget):
         self.instruction_label.setGraphicsEffect(shadow)
     
     def _setup_back_button(self):
-        """Setup back button."""
         self.back_button = QtWidgets.QPushButton("Back to Home Page", self)
-        # Center in right part: phone ends at 152, right area starts at 170, width=430, center at 385
-        # Button width=300, so x = 385 - 150 = 235 (matching status label width)
         self.back_button.setGeometry(235, 250, 300, 35)
         
         font = QtGui.QFont("Arial", 11, QtGui.QFont.Bold)
@@ -154,7 +136,6 @@ class DoneScreen(QtWidgets.QWidget):
         self.back_button.clicked.connect(lambda: self.stacked_widget.setCurrentWidget(self.intro_widget))
     
     def _setup_cable_image(self, base_path):
-        """Setup cable image at bottom."""
         self.cable_image = QtWidgets.QLabel(self)
         self.cable_image.setGeometry(26, 286, 120, 100)
         self.cable_image.setStyleSheet("background-color: rgba(255, 255, 255, 0);")
@@ -165,7 +146,6 @@ class DoneScreen(QtWidgets.QWidget):
             self.cable_image.setScaledContents(True)
     
     def _setup_z_order(self):
-        """Ensure proper z-order of elements."""
         self.phone_image.raise_()
         self.logo_label.raise_()
         self.done_label.raise_()

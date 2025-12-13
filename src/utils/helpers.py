@@ -6,10 +6,6 @@ from colorama import Fore
 
 
 def get_base_path():
-    """
-    Returns the base path for the app.
-    Works both in development and PyInstaller onefile mode.
-    """
     if getattr(sys, "frozen", False):
         return sys._MEIPASS
     return os.path.abspath(
@@ -31,14 +27,6 @@ def get_platform_folder():
 
 
 def get_binary_path(binary_name):
-    """
-    Dynamically resolve a binary inside /bin based on OS.
-
-    Example:
-        get_binary_path("ideviceinfo")
-        get_binary_path("irecovery")
-    """
-
     platform_folder = get_platform_folder()
 
     if platform_folder == "windows" and not binary_name.endswith(".exe"):
@@ -59,14 +47,6 @@ def get_binary_path(binary_name):
 
 
 def run_binary(binary_name, args=None, timeout=10):
-    """
-    Run any binary from the /bin directory.
-
-    Example:
-        run_binary("ideviceinfo")
-        run_binary("ideviceinfo", ["-k", "ProductVersion"])
-    """
-
     if args is None:
         args = []
 
@@ -90,24 +70,22 @@ def run_binary(binary_name, args=None, timeout=10):
         return -1, "", str(e)
 
 
-def log(text: str, type: str = "info"):
-    """Log a message with color formatting."""
-    if type == "info":
+def log(text: str, log_type: str = "info"):
+    if log_type == "info":
         print(f"[{Fore.CYAN}i{Fore.RESET}]: {text}")
-    elif type in ["warning", "warn"]:
-        print(f"[{Fore.YELLOW}⚠{Fore.RESET}]: {text}")
-    elif type == "error":
-        print(f"[{Fore.RED}✗{Fore.RESET}]: {text}")    
-    elif type == "success":
-        print(f"[{Fore.GREEN}✓{Fore.RESET}]: {text}")    
-    elif type == "progress":
-        print(f"[⏳]: {text}")   
+    elif log_type in ["warning", "warn"]:
+        print(f"[{Fore.YELLOW}W{Fore.RESET}]: {text}")
+    elif log_type == "error":
+        print(f"[{Fore.RED}E{Fore.RESET}]: {text}")    
+    elif log_type == "success":
+        print(f"[{Fore.GREEN}S{Fore.RESET}]: {text}")    
+    elif log_type == "progress":
+        print(f"[P]: {text}")   
     else:
         print(text)
 
 
 def detect_device():
-    """Read device info and return it as a dictionary."""
     code, out, err = run_binary("ideviceinfo")
     if code != 0:
         log(f"Device not found. Error: {err or 'Unknown'}", "error")
