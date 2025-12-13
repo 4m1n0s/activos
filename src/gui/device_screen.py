@@ -15,87 +15,88 @@ class DeviceScreen(QtWidgets.QWidget):
         self._build_ui()
     
     def _build_ui(self):
-        # Set widget size to match window
         self.setFixedSize(600, 400)
-        
-        # Main frame with dark blue background
-        self.setStyleSheet("""
-            background-color: rgb(1, 27, 59);
-            border-radius: 0px;
-        """)
+        self.setAutoFillBackground(True)
         
         base_path = get_base_path()
         
-        # Background glow image (if exists) - created first so it's at the bottom layer
-        # Use lower opacity to not interfere with text readability
-        self.bg_glow = QtWidgets.QLabel(self)
-        self.bg_glow.setGeometry(0, 0, 600, 400)
-        self.bg_glow.setStyleSheet("background-color: rgba(255, 255, 255, 0);")
-        bg_glow_path = os.path.join(base_path, "assets", "bg.png")
-        if os.path.exists(bg_glow_path):
-            pixmap = QtGui.QPixmap(bg_glow_path)
-            # Create a painter to adjust opacity
-            transparent_pixmap = QtGui.QPixmap(pixmap.size())
-            transparent_pixmap.fill(QtCore.Qt.transparent)
-            painter = QtGui.QPainter(transparent_pixmap)
-            painter.setOpacity(0.4)  # 40% opacity for better text readability
-            painter.drawPixmap(0, 0, pixmap)
-            painter.end()
-            self.bg_glow.setPixmap(transparent_pixmap)
-            self.bg_glow.setScaledContents(True)
-        
-        # Phone image on the left (if exists) - reduced height by 20px (300 -> 280)
+        self._setup_phone_image(base_path)
+        self._setup_logo(base_path)
+        self._setup_device_name_label()
+        self._setup_support_badge()
+        self._setup_info_fields()
+        self._setup_activate_button()
+        self._setup_progress_bar()
+        self._setup_cable_image(base_path)
+        self._setup_z_order()
+    
+    def paintEvent(self, event):
+        """Override paintEvent to draw gradient background."""
+        painter = QtGui.QPainter(self)
+        gradient = QtGui.QLinearGradient(0, 0, 0, self.height())
+        gradient.setColorAt(0, QtGui.QColor(13, 27, 42))  # Dark blue at top
+        gradient.setColorAt(1, QtGui.QColor(25, 45, 65))  # Lighter blue at bottom
+        painter.fillRect(self.rect(), gradient)
+        super().paintEvent(event)
+    
+    def _setup_phone_image(self, base_path):
+        """Setup phone image on the left."""
         self.phone_image = QtWidgets.QLabel(self)
         self.phone_image.setGeometry(20, 30, 132, 282)
         self.phone_image.setStyleSheet("background-color: rgba(255, 255, 255, 0);")
+        
         phone_path = os.path.join(base_path, "assets", "hello.png")
         if os.path.exists(phone_path):
             self.phone_image.setPixmap(QtGui.QPixmap(phone_path))
             self.phone_image.setScaledContents(True)
-        
-        # Logo centered at top (if exists)
+    
+    def _setup_logo(self, base_path):
+        """Setup logo at top center."""
         self.logo_label = QtWidgets.QLabel(self)
-        # Center horizontally: (600 - 150) / 2 = 225
-        # Position at top with 15px margin below: y=5, height=60, so bottom at 65, margin below starts at 65
         self.logo_label.setGeometry(280, 5, 180, 80)
         self.logo_label.setStyleSheet("background-color: rgba(255, 255, 255, 0);")
         self.logo_label.setAlignment(QtCore.Qt.AlignCenter)
+        
         logo_path = os.path.join(base_path, "assets", "logo.png")
         if os.path.exists(logo_path):
             self.logo_label.setPixmap(QtGui.QPixmap(logo_path))
             self.logo_label.setScaledContents(True)
-        
-        # Device name label - moved down to respect logo margin
+    
+    def _setup_device_name_label(self):
+        """Setup device name label."""
         self.device_name_label = QtWidgets.QLabel("📱 Device Name", self)
         self.device_name_label.setGeometry(170, 80, 350, 30)
-        font = QtGui.QFont()
-        font.setFamily("Arial")
-        font.setPointSize(18)
-        font.setBold(True)
-        font.setWeight(75)
+        
+        font = QtGui.QFont("Arial", 18, QtGui.QFont.Bold)
         self.device_name_label.setFont(font)
         self.device_name_label.setStyleSheet("""
-            color: rgb(0, 0, 0);
+            color: rgb(255, 255, 255);
             background-color: rgba(255, 255, 255, 0);
         """)
         
-        # Support status badge - positioned next to device name
+        shadow = QtWidgets.QGraphicsDropShadowEffect()
+        shadow.setBlurRadius(3)
+        shadow.setColor(QtGui.QColor(0, 0, 0, 150))
+        shadow.setOffset(1, 1)
+        self.device_name_label.setGraphicsEffect(shadow)
+    
+    def _setup_support_badge(self):
+        """Setup support status badge."""
         self.support_badge = QtWidgets.QLabel("", self)
-        self.support_badge.setGeometry(520, 80, 60, 25)
-        font = QtGui.QFont()
-        font.setFamily("Arial")
-        font.setPointSize(9)
-        font.setBold(True)
-        font.setWeight(75)
+        self.support_badge.setGeometry(480, 80, 100, 25)
+        
+        font = QtGui.QFont("Arial", 9, QtGui.QFont.Bold)
         self.support_badge.setFont(font)
         self.support_badge.setAlignment(QtCore.Qt.AlignCenter)
         self.support_badge.setStyleSheet("""
-            color: rgb(0, 0, 0);
+            color: rgb(255, 255, 255);
             background-color: rgba(128, 128, 128, 180);
             border-radius: 12px;
             padding: 2px 8px;
         """)
-        
+    
+    def _setup_info_fields(self):
+        """Setup device information fields."""
         # UDID frame and label
         self.udid_frame = QtWidgets.QFrame(self)
         self.udid_frame.setGeometry(170, 120, 410, 30)
@@ -106,11 +107,7 @@ class DeviceScreen(QtWidgets.QWidget):
         
         self.udid_label = QtWidgets.QLabel("UDID: ", self)
         self.udid_label.setGeometry(180, 120, 400, 30)
-        font = QtGui.QFont()
-        font.setFamily("Arial")
-        font.setPointSize(11)
-        font.setBold(True)
-        font.setWeight(75)
+        font = QtGui.QFont("Arial", 11, QtGui.QFont.Bold)
         self.udid_label.setFont(font)
         self.udid_label.setStyleSheet("""
             color: rgb(255, 255, 255);
@@ -127,11 +124,7 @@ class DeviceScreen(QtWidgets.QWidget):
         
         self.ios_label = QtWidgets.QLabel("iOS Version: ", self)
         self.ios_label.setGeometry(180, 160, 400, 30)
-        font = QtGui.QFont()
-        font.setFamily("Arial")
-        font.setPointSize(11)
-        font.setBold(True)
-        font.setWeight(75)
+        font = QtGui.QFont("Arial", 11, QtGui.QFont.Bold)
         self.ios_label.setFont(font)
         self.ios_label.setStyleSheet("""
             color: rgb(255, 255, 255);
@@ -148,11 +141,7 @@ class DeviceScreen(QtWidgets.QWidget):
         
         self.product_label = QtWidgets.QLabel("Product Type: ", self)
         self.product_label.setGeometry(180, 200, 400, 30)
-        font = QtGui.QFont()
-        font.setFamily("Arial")
-        font.setPointSize(11)
-        font.setBold(True)
-        font.setWeight(75)
+        font = QtGui.QFont("Arial", 11, QtGui.QFont.Bold)
         self.product_label.setFont(font)
         self.product_label.setStyleSheet("""
             color: rgb(255, 255, 255);
@@ -169,23 +158,19 @@ class DeviceScreen(QtWidgets.QWidget):
         
         self.activation_label = QtWidgets.QLabel("Activation Status: Unactivated", self)
         self.activation_label.setGeometry(180, 240, 400, 30)
-        font = QtGui.QFont()
-        font.setFamily("Arial")
-        font.setPointSize(11)
-        font.setBold(True)
-        font.setWeight(75)
+        font = QtGui.QFont("Arial", 11, QtGui.QFont.Bold)
         self.activation_label.setFont(font)
         self.activation_label.setStyleSheet("""
             color: rgb(255, 255, 255);
             background-color: rgba(255, 255, 255, 0);
         """)
-        
-        # Activation button - moved up to fill gap from removed support labels
+    
+    def _setup_activate_button(self):
+        """Setup activation button."""
         self.activate_button = QtWidgets.QPushButton("🚀 Activate device!", self)
         self.activate_button.setGeometry(170, 280, 410, 35)
-        font = QtGui.QFont()
-        font.setFamily("Arial")
-        font.setPointSize(12)
+        
+        font = QtGui.QFont("Arial", 12)
         self.activate_button.setFont(font)
         self.activate_button.setCursor(QtGui.QCursor(QtCore.Qt.PointingHandCursor))
         self.activate_button.setStyleSheet("""
@@ -195,36 +180,37 @@ class DeviceScreen(QtWidgets.QWidget):
             border-radius: 15px;
         """)
         self.activate_button.clicked.connect(self.on_activate)
-        
-        # Progress bar frame - moved up to maintain spacing
+    
+    def _setup_progress_bar(self):
+        """Setup progress bar."""
         self.pb_frame = QtWidgets.QFrame(self)
         self.pb_frame.setGeometry(170, 325, 410, 10)
         self.pb_frame.setStyleSheet("""
-            background-color: rgb(2, 33, 51);
-            color: rgb(255, 255, 255);
+            background-color: rgba(0, 0, 0, 100);
             border-radius: 5px;
         """)
         self.pb_frame.hide()
         
-        # Progress bar
         self.pb = QtWidgets.QFrame(self.pb_frame)
         self.pb.setGeometry(0, 0, 0, 10)
         self.pb.setStyleSheet("""
             background-color: rgb(19, 159, 255);
-            color: rgb(255, 255, 255);
             border-radius: 5px;
         """)
-        
-        # Cable image at bottom (if exists) - should be below phone
+    
+    def _setup_cable_image(self, base_path):
+        """Setup cable image at bottom."""
         self.cable_image = QtWidgets.QLabel(self)
         self.cable_image.setGeometry(26, 286, 120, 100)
         self.cable_image.setStyleSheet("background-color: rgba(255, 255, 255, 0);")
+        
         cable_path = os.path.join(base_path, "assets", "cable.png")
         if os.path.exists(cable_path):
             self.cable_image.setPixmap(QtGui.QPixmap(cable_path))
             self.cable_image.setScaledContents(True)
-        
-        # Ensure proper z-order: bg_glow at bottom, phone above cable, text elements on top
+    
+    def _setup_z_order(self):
+        """Ensure proper z-order of elements."""
         self.phone_image.raise_()
         self.logo_label.raise_()
         self.device_name_label.raise_()
@@ -298,8 +284,5 @@ class DeviceScreen(QtWidgets.QWidget):
     
     def on_activate(self):
         """Handle activation button click."""
-        # This will be connected to the activation logic
         self.activate_button.setText("⏳ Processing...")
         self.set_progress(50)
-
-
