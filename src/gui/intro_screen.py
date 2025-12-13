@@ -118,30 +118,47 @@ class IntroScreen(QtWidgets.QWidget):
         self.instruction_label.setGraphicsEffect(shadow)
     
     def _setup_status_label(self):
-        """Setup status label with background."""
-        self.status_label = QtWidgets.QLabel("Connect your device", self)
+        """Setup status button."""
+        self.status_button = QtWidgets.QPushButton("Connect your device", self)
         # Center in right part: phone ends at 152, right area starts at 170, width=430, center at 385
         # Status width=300, so x = 385 - 150 = 235
-        self.status_label.setGeometry(235, 250, 300, 35)
+        self.status_button.setGeometry(235, 250, 300, 35)
         
         font = QtGui.QFont("Arial", 11, QtGui.QFont.Bold)
-        self.status_label.setFont(font)
-        self.status_label.setStyleSheet("""
-            QLabel {
+        self.status_button.setFont(font)
+        self.status_button.setCursor(QtGui.QCursor(QtCore.Qt.PointingHandCursor))
+        self.status_button.setStyleSheet("""
+            QPushButton {
                 background-color: rgba(0, 0, 0, 150);
                 color: rgb(255, 255, 255);
                 border-radius: 15px;
                 padding: 8px;
             }
+            QPushButton:disabled {
+                background-color: rgba(0, 0, 0, 100);
+                color: rgba(255, 255, 255, 150);
+            }
+            QPushButton:hover:enabled {
+                background-color: rgba(0, 0, 0, 200);
+            }
         """)
-        self.status_label.setAlignment(QtCore.Qt.AlignCenter)
-        self.status_label.setWordWrap(True)
         
         shadow = QtWidgets.QGraphicsDropShadowEffect()
         shadow.setBlurRadius(3)
         shadow.setColor(QtGui.QColor(0, 0, 0, 255))
         shadow.setOffset(2, 2)
-        self.status_label.setGraphicsEffect(shadow)
+        self.status_button.setGraphicsEffect(shadow)
+        
+        # Disabled by default
+        self.status_button.setEnabled(False)
+        
+        # Connect click handler to navigate to device screen
+        self.status_button.clicked.connect(self._on_status_clicked)
+    
+    def _on_status_clicked(self):
+        """Handle status button click - navigate to device screen."""
+        if self.device_widget:
+            self.stacked_widget.setCurrentWidget(self.device_widget)
     
     def _setup_cable_image(self, base_path):
         """Setup cable image at bottom."""
@@ -161,9 +178,17 @@ class IntroScreen(QtWidgets.QWidget):
         self.title_label.raise_()
         self.desc_label.raise_()
         self.instruction_label.raise_()
-        self.status_label.raise_()
+        self.status_button.raise_()
     
     def update_status(self, text):
-        """Update the status label text."""
-        self.status_label.setText(text)
+        """Update the status button text and state."""
+        # Check if device is connected
+        is_connected = "Connected" in text or "✅" in text or text.lower().startswith("connected")
+        
+        if is_connected:
+            self.status_button.setText("Connected")
+            self.status_button.setEnabled(True)
+        else:
+            self.status_button.setText("Connect your device")
+            self.status_button.setEnabled(False)
 

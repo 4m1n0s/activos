@@ -170,15 +170,31 @@ class DeviceScreen(QtWidgets.QWidget):
         self.activate_button = QtWidgets.QPushButton("🚀 Activate device!", self)
         self.activate_button.setGeometry(170, 280, 410, 35)
         
-        font = QtGui.QFont("Arial", 12)
+        font = QtGui.QFont("Arial", 11, QtGui.QFont.Bold)
         self.activate_button.setFont(font)
         self.activate_button.setCursor(QtGui.QCursor(QtCore.Qt.PointingHandCursor))
         self.activate_button.setStyleSheet("""
-            background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:1, y2:0, 
-                stop:0 rgba(21, 151, 255, 255), stop:1 rgba(113, 163, 168, 255));
-            color: rgb(255, 255, 255);
-            border-radius: 15px;
+            QPushButton {
+                background-color: rgba(0, 0, 0, 150);
+                color: rgb(255, 255, 255);
+                border-radius: 15px;
+                padding: 8px;
+            }
+            QPushButton:disabled {
+                background-color: rgba(0, 0, 0, 100);
+                color: rgba(255, 255, 255, 150);
+            }
+            QPushButton:hover:enabled {
+                background-color: rgba(0, 0, 0, 200);
+            }
         """)
+        
+        shadow = QtWidgets.QGraphicsDropShadowEffect()
+        shadow.setBlurRadius(3)
+        shadow.setColor(QtGui.QColor(0, 0, 0, 255))
+        shadow.setOffset(2, 2)
+        self.activate_button.setGraphicsEffect(shadow)
+        
         self.activate_button.clicked.connect(self.on_activate)
     
     def _setup_progress_bar(self):
@@ -254,10 +270,15 @@ class DeviceScreen(QtWidgets.QWidget):
             self.activate_button.setText("🚀 Activate device!")
             self.activate_button.setEnabled(True)
             self.activate_button.setStyleSheet("""
-                background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:1, y2:0, 
-                    stop:0 rgba(21, 151, 255, 255), stop:1 rgba(113, 163, 168, 255));
-                color: rgb(255, 255, 255);
-                border-radius: 15px;
+                QPushButton {
+                    background-color: rgba(0, 0, 0, 150);
+                    color: rgb(255, 255, 255);
+                    border-radius: 15px;
+                    padding: 8px;
+                }
+                QPushButton:hover:enabled {
+                    background-color: rgba(0, 0, 0, 200);
+                }
             """)
         else:
             self.support_badge.setText("✗ UNSUPPORTED")
@@ -270,10 +291,12 @@ class DeviceScreen(QtWidgets.QWidget):
             self.activate_button.setText("Unsupported")
             self.activate_button.setEnabled(False)
             self.activate_button.setStyleSheet("""
-                background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:1, y2:0, 
-                    stop:0 rgba(255, 0, 0, 255), stop:1 rgba(143, 0, 0, 255));
-                color: rgb(255, 255, 255);
-                border-radius: 15px;
+                QPushButton {
+                    background-color: rgba(0, 0, 0, 100);
+                    color: rgba(255, 255, 255, 150);
+                    border-radius: 15px;
+                    padding: 8px;
+                }
             """)
     
     def set_progress(self, progress):
