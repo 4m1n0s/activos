@@ -235,6 +235,7 @@ class DeviceScreen(QtWidgets.QWidget):
         ios_version = device_info.get('ProductVersion', 'Unknown')
         product_type = device_info.get('ProductType', 'Unknown')
         activation_state = device_info.get('ActivationState', 'Unknown')
+        is_supported = device_info.get('IsSupported', False)
         
         self.device_name_label.setText(device_name)
         self.udid_label.setText(f"UDID: {udid}")
@@ -242,7 +243,7 @@ class DeviceScreen(QtWidgets.QWidget):
         self.product_label.setText(f"Product Type: {product_type}")
         self.activation_label.setText(f"Activation Status: {activation_state}")
         
-        if ios_version in ["26.1", "18.7.2"]:
+        if is_supported:
             self.support_badge.setText("SUPPORTED")
             self.support_badge.setStyleSheet("""
                 color: rgb(255, 255, 255);
