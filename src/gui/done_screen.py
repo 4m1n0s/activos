@@ -47,9 +47,11 @@ class DoneScreen(QtWidgets.QWidget):
             self.phone_image.setScaledContents(True)
     
     def _setup_logo(self, base_path):
-        """Setup logo at top center."""
+        """Setup logo at top center of right part."""
         self.logo_label = QtWidgets.QLabel(self)
-        self.logo_label.setGeometry(280, 5, 180, 80)
+        # Center in right part: phone ends at 152, right area starts at 170, width=430, center at 385
+        # Logo width=180, so x = 385 - 90 = 295
+        self.logo_label.setGeometry(295, 5, 180, 80)
         self.logo_label.setStyleSheet("background-color: rgba(255, 255, 255, 0);")
         self.logo_label.setAlignment(QtCore.Qt.AlignCenter)
         
@@ -119,7 +121,7 @@ class DoneScreen(QtWidgets.QWidget):
     
     def _setup_back_button(self):
         """Setup back button."""
-        self.back_button = QtWidgets.QPushButton("◀️ Back to Home Page", self)
+        self.back_button = QtWidgets.QPushButton("Back to Home Page", self)
         # Center in right part: phone ends at 152, right area starts at 170, width=430, center at 385
         # Button width=300, so x = 385 - 150 = 235 (matching status label width)
         self.back_button.setGeometry(235, 250, 300, 35)
@@ -128,11 +130,27 @@ class DoneScreen(QtWidgets.QWidget):
         self.back_button.setFont(font)
         self.back_button.setCursor(QtGui.QCursor(QtCore.Qt.PointingHandCursor))
         self.back_button.setStyleSheet("""
-            background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:1, y2:0, 
-                stop:0 rgba(21, 151, 255, 255), stop:1 rgba(113, 163, 168, 255));
-            color: rgb(255, 255, 255);
-            border-radius: 15px;
+            QPushButton {
+                background-color: rgba(0, 0, 0, 150);
+                color: rgb(255, 255, 255);
+                border-radius: 15px;
+                padding: 8px;
+            }
+            QPushButton:disabled {
+                background-color: rgba(0, 0, 0, 100);
+                color: rgba(255, 255, 255, 150);
+            }
+            QPushButton:hover:enabled {
+                background-color: rgba(0, 0, 0, 200);
+            }
         """)
+        
+        shadow = QtWidgets.QGraphicsDropShadowEffect()
+        shadow.setBlurRadius(3)
+        shadow.setColor(QtGui.QColor(0, 0, 0, 255))
+        shadow.setOffset(2, 2)
+        self.back_button.setGraphicsEffect(shadow)
+        
         self.back_button.clicked.connect(lambda: self.stacked_widget.setCurrentWidget(self.intro_widget))
     
     def _setup_cable_image(self, base_path):

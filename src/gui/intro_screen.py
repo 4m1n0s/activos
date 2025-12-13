@@ -48,9 +48,11 @@ class IntroScreen(QtWidgets.QWidget):
             self.phone_image.setScaledContents(True)
     
     def _setup_logo(self, base_path):
-        """Setup logo at top center."""
+        """Setup logo at top center of right part."""
         self.logo_label = QtWidgets.QLabel(self)
-        self.logo_label.setGeometry(280, 5, 180, 80)
+        # Center in right part: phone ends at 152, right area starts at 170, width=430, center at 385
+        # Logo width=180, so x = 385 - 90 = 295
+        self.logo_label.setGeometry(295, 5, 180, 80)
         self.logo_label.setStyleSheet("background-color: rgba(255, 255, 255, 0);")
         self.logo_label.setAlignment(QtCore.Qt.AlignCenter)
         
