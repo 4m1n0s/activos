@@ -18,12 +18,15 @@ class Device:
         "iPhone17,2": "iPhone 16 Pro",
         "iPhone17,1": "iPhone 16 Plus",
         "iPhone16,4": "iPhone 16",
+        "iPhone16,3": "iPhone 16",
 
         # --- iPhone 15 Series (2023) ---
         "iPhone16,2": "iPhone 15 Pro Max",
         "iPhone16,1": "iPhone 15 Pro",
         "iPhone15,7": "iPhone 15 Plus",
         "iPhone15,6": "iPhone 15",
+        "iPhone15,4": "iPhone 15",
+        "iPhone15,5": "iPhone 15 Plus",
 
         # --- iPhone 14 Series / 13 Refresh (2022) ---
         "iPhone14,8": "iPhone 14 Plus",
@@ -158,6 +161,33 @@ class Device:
         "iPad4,2": "iPad Air",
         "iPad4,3": "iPad Air",
         "iPad4,1": "iPad Air",
+        
+        # --- iPad mini 6 (2021) ---
+        "iPad14,1": "iPad mini (6th generation)",
+        "iPad14,2": "iPad mini (6th generation, Wi-Fi+Cellular)",
+        
+        # --- iPad mini 5 (2019) ---
+        "iPad11,1": "iPad mini (5th generation)",
+        "iPad11,2": "iPad mini (5th generation, Wi-Fi+Cellular)",
+        
+        # --- iPad mini 4 (2015) ---
+        "iPad5,2": "iPad mini 4",
+        "iPad5,1": "iPad mini 4",
+        
+        # --- iPad mini 3 (2014) ---
+        "iPad4,9": "iPad mini 3",
+        "iPad4,8": "iPad mini 3",
+        "iPad4,7": "iPad mini 3",
+        
+        # --- iPad mini 2 (2013) ---
+        "iPad4,6": "iPad mini 2",
+        "iPad4,5": "iPad mini 2",
+        "iPad4,4": "iPad mini 2",
+        
+        # --- iPad mini 1 (2012) ---
+        "iPad2,7": "iPad mini",
+        "iPad2,6": "iPad mini",
+        "iPad2,5": "iPad mini",
 
         # --- iPad 10 (2022) ---
         "iPad13,18": "iPad (10th generation)",
