@@ -193,19 +193,31 @@ class DeviceScreen(QtWidgets.QWidget):
     
     def _setup_progress_bar(self):
         self.progress_frame = QtWidgets.QFrame(self)
-        self.progress_frame.setGeometry(170, 325, 410, 10)
+        self.progress_frame.setGeometry(170, 322, 410, 4)
         self.progress_frame.setStyleSheet("""
             background-color: rgba(0, 0, 0, 100);
-            border-radius: 5px;
+            border-radius: 2px;
         """)
         self.progress_frame.hide()
         
         self.progress_bar = QtWidgets.QFrame(self.progress_frame)
-        self.progress_bar.setGeometry(0, 0, 0, 10)
+        self.progress_bar.setGeometry(0, 0, 0, 4)
         self.progress_bar.setStyleSheet("""
             background-color: rgb(19, 159, 255);
-            border-radius: 5px;
+            border-radius: 2px;
         """)
+        
+        # Status text label under the progress bar
+        self.progress_status_label = QtWidgets.QLabel("", self)
+        self.progress_status_label.setGeometry(170, 332, 410, 20)
+        font = QtGui.QFont("Arial", 10)
+        self.progress_status_label.setFont(font)
+        self.progress_status_label.setAlignment(QtCore.Qt.AlignCenter)
+        self.progress_status_label.setStyleSheet("""
+            color: rgba(255, 255, 255, 200);
+            background-color: rgba(255, 255, 255, 0);
+        """)
+        self.progress_status_label.hide()
     
     def _setup_cable_image(self, base_path):
         self.cable_image = QtWidgets.QLabel(self)
@@ -232,6 +244,7 @@ class DeviceScreen(QtWidgets.QWidget):
         self.activation_label.raise_()
         self.activate_button.raise_()
         self.progress_frame.raise_()
+        self.progress_status_label.raise_()
     
     def _get_default_button_style(self):
         return """
@@ -321,14 +334,19 @@ class DeviceScreen(QtWidgets.QWidget):
         self._update_support_badge(is_supported)
         self._update_activate_button_state(is_supported, is_authorized)
     
-    def set_progress(self, progress):
+    def set_progress(self, progress, status_text=""):
         self.progress_frame.show()
+        self.progress_status_label.show()
         new_width = int(progress * self.PROGRESS_WIDTH_MULTIPLIER)
-        self.progress_bar.setGeometry(0, 0, new_width, 10)
+        self.progress_bar.setGeometry(0, 0, new_width, 4)
+        if status_text:
+            self.progress_status_label.setText(status_text)
     
     def reset_progress(self):
         self.progress_frame.hide()
-        self.progress_bar.setGeometry(0, 0, 0, 10)
+        self.progress_status_label.hide()
+        self.progress_status_label.setText("")
+        self.progress_bar.setGeometry(0, 0, 0, 4)
     
     def _on_activate_clicked(self):
         is_authorized = self.device_info.get('IsAuthorized', False)
@@ -349,8 +367,8 @@ class DeviceScreen(QtWidgets.QWidget):
             completion_callback=self._on_activation_complete
         )
     
-    def _on_progress_update(self, progress):
-        self.set_progress(progress)
+    def _on_progress_update(self, progress, status_text=""):
+        self.set_progress(progress, status_text)
     
     def _on_activation_complete(self):
         if self.device_watcher:
