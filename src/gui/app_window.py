@@ -21,7 +21,7 @@ class AppWindow:
     def setup_ui(self, main_window: QtWidgets.QMainWindow):
         self.main_window = main_window
         main_window.setWindowTitle("Activos A12+")
-        main_window.setFixedSize(600, 400)
+        main_window.setFixedSize(600, 360)
 
         # Central widget
         central_widget = QtWidgets.QWidget()

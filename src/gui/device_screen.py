@@ -64,7 +64,7 @@ class DeviceScreen(QtWidgets.QWidget):
         
         # Device name label
         self.device_name_label = QtWidgets.QLabel("📱 Device Name", self)
-        self.device_name_label.setGeometry(160, 50, 420, 30)
+        self.device_name_label.setGeometry(160, 50, 350, 30)
         font = QtGui.QFont()
         font.setFamily("Arial")
         font.setPointSize(18)
@@ -72,15 +72,32 @@ class DeviceScreen(QtWidgets.QWidget):
         font.setWeight(75)
         self.device_name_label.setFont(font)
         self.device_name_label.setStyleSheet("""
-            color: rgb(255, 255, 255);
+            color: rgb(0, 0, 0);
             background-color: rgba(255, 255, 255, 0);
+        """)
+        
+        # Support status badge - positioned next to device name
+        self.support_badge = QtWidgets.QLabel("", self)
+        self.support_badge.setGeometry(520, 50, 60, 25)
+        font = QtGui.QFont()
+        font.setFamily("Arial")
+        font.setPointSize(9)
+        font.setBold(True)
+        font.setWeight(75)
+        self.support_badge.setFont(font)
+        self.support_badge.setAlignment(QtCore.Qt.AlignCenter)
+        self.support_badge.setStyleSheet("""
+            color: rgb(0, 0, 0);
+            background-color: rgba(128, 128, 128, 180);
+            border-radius: 12px;
+            padding: 2px 8px;
         """)
         
         # UDID frame and label
         self.udid_frame = QtWidgets.QFrame(self)
         self.udid_frame.setGeometry(160, 90, 420, 30)
         self.udid_frame.setStyleSheet("""
-            background-color: rgba(0, 0, 0, 46);
+            background-color: rgba(0, 0, 0, 80);
             border-radius: 10px;
         """)
         
@@ -101,7 +118,7 @@ class DeviceScreen(QtWidgets.QWidget):
         self.ios_frame = QtWidgets.QFrame(self)
         self.ios_frame.setGeometry(160, 130, 420, 30)
         self.ios_frame.setStyleSheet("""
-            background-color: rgba(0, 0, 0, 46);
+            background-color: rgba(0, 0, 0, 80);
             border-radius: 10px;
         """)
         
@@ -122,7 +139,7 @@ class DeviceScreen(QtWidgets.QWidget):
         self.product_frame = QtWidgets.QFrame(self)
         self.product_frame.setGeometry(160, 170, 420, 30)
         self.product_frame.setStyleSheet("""
-            background-color: rgba(0, 0, 0, 46);
+            background-color: rgba(0, 0, 0, 80);
             border-radius: 10px;
         """)
         
@@ -143,7 +160,7 @@ class DeviceScreen(QtWidgets.QWidget):
         self.activation_frame = QtWidgets.QFrame(self)
         self.activation_frame.setGeometry(160, 210, 420, 30)
         self.activation_frame.setStyleSheet("""
-            background-color: rgba(0, 0, 0, 46);
+            background-color: rgba(0, 0, 0, 80);
             border-radius: 10px;
         """)
         
@@ -160,36 +177,9 @@ class DeviceScreen(QtWidgets.QWidget):
             background-color: rgba(255, 255, 255, 0);
         """)
         
-        # Support status label
-        self.support_label = QtWidgets.QLabel("Your device is", self)
-        self.support_label.setGeometry(170, 250, 200, 30)
-        font = QtGui.QFont()
-        font.setFamily("Arial")
-        font.setPointSize(11)
-        font.setBold(True)
-        font.setWeight(75)
-        self.support_label.setFont(font)
-        self.support_label.setStyleSheet("""
-            color: rgb(255, 255, 255);
-            background-color: rgba(255, 255, 255, 0);
-        """)
-        
-        self.support_status = QtWidgets.QLabel("SUPPORTED!", self)
-        self.support_status.setGeometry(300, 250, 200, 30)
-        font = QtGui.QFont()
-        font.setFamily("Arial")
-        font.setPointSize(11)
-        font.setBold(True)
-        font.setWeight(75)
-        self.support_status.setFont(font)
-        self.support_status.setStyleSheet("""
-            color: rgb(34, 255, 16);
-            background-color: rgba(255, 255, 255, 0);
-        """)
-        
-        # Activation button
+        # Activation button - moved up to fill gap from removed support labels
         self.activate_button = QtWidgets.QPushButton("🚀 Activate device!", self)
-        self.activate_button.setGeometry(160, 300, 420, 35)
+        self.activate_button.setGeometry(160, 250, 420, 35)
         font = QtGui.QFont()
         font.setFamily("Arial")
         font.setPointSize(12)
@@ -203,9 +193,9 @@ class DeviceScreen(QtWidgets.QWidget):
         """)
         self.activate_button.clicked.connect(self.on_activate)
         
-        # Progress bar frame
+        # Progress bar frame - moved up to maintain spacing
         self.pb_frame = QtWidgets.QFrame(self)
-        self.pb_frame.setGeometry(160, 345, 420, 10)
+        self.pb_frame.setGeometry(160, 295, 420, 10)
         self.pb_frame.setStyleSheet("""
             background-color: rgb(2, 33, 51);
             color: rgb(255, 255, 255);
@@ -235,6 +225,7 @@ class DeviceScreen(QtWidgets.QWidget):
         self.phone_image.raise_()
         self.logo_label.raise_()
         self.device_name_label.raise_()
+        self.support_badge.raise_()
         self.udid_frame.raise_()
         self.udid_label.raise_()
         self.ios_frame.raise_()
@@ -243,8 +234,6 @@ class DeviceScreen(QtWidgets.QWidget):
         self.product_label.raise_()
         self.activation_frame.raise_()
         self.activation_label.raise_()
-        self.support_label.raise_()
-        self.support_status.raise_()
         self.activate_button.raise_()
         self.pb_frame.raise_()
     
@@ -264,12 +253,14 @@ class DeviceScreen(QtWidgets.QWidget):
         self.product_label.setText(f"Product Type: {product_type}")
         self.activation_label.setText(f"Activation Status: {activation_state}")
         
-        # Check if device is supported
+        # Check if device is supported and update badge
         if ios_version in ["26.1", "18.7.2"]:
-            self.support_status.setText("SUPPORTED!")
-            self.support_status.setStyleSheet("""
-                color: rgb(34, 255, 16);
-                background-color: rgba(255, 255, 255, 0);
+            self.support_badge.setText("✓ SUPPORTED")
+            self.support_badge.setStyleSheet("""
+                color: rgb(255, 255, 255);
+                background-color: rgba(34, 255, 16, 200);
+                border-radius: 12px;
+                padding: 2px 8px;
             """)
             self.activate_button.setText("🚀 Activate device!")
             self.activate_button.setEnabled(True)
@@ -280,10 +271,12 @@ class DeviceScreen(QtWidgets.QWidget):
                 border-radius: 15px;
             """)
         else:
-            self.support_status.setText("UNSUPPORTED!")
-            self.support_status.setStyleSheet("""
-                color: rgb(252, 0, 6);
-                background-color: rgba(255, 255, 255, 0);
+            self.support_badge.setText("✗ UNSUPPORTED")
+            self.support_badge.setStyleSheet("""
+                color: rgb(255, 255, 255);
+                background-color: rgba(252, 0, 6, 200);
+                border-radius: 12px;
+                padding: 2px 8px;
             """)
             self.activate_button.setText("Unsupported")
             self.activate_button.setEnabled(False)
