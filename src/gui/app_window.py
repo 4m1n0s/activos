@@ -52,7 +52,7 @@ class AppWindow:
         # Start periodic device detection
         self.device_timer = QtCore.QTimer()
         self.device_timer.timeout.connect(self.check_device)
-        self.device_timer.start(4000)  # check every 4 seconds
+        self.device_timer.start(2000)  # check every 4 seconds
 
     # ---------------- Device Detection ---------------- #
     def check_device(self):
