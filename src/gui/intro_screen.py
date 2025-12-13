@@ -107,36 +107,43 @@ class IntroScreen(QtWidgets.QWidget):
         shadow.setOffset(1, 1)
         self.desc_label.setGraphicsEffect(shadow)
         
-        # Status frame background
-        self.status_frame = QtWidgets.QFrame(self)
-        self.status_frame.setGeometry(40, 250, 300, 35)
-        self.status_frame.setStyleSheet("""
-            background-color: rgba(0, 0, 0, 46);
-            border-radius: 15px;
-        """)
-        
-        # Status label
-        self.status_label = QtWidgets.QLabel("⌛️ Searching for devices...", self)
-        self.status_label.setGeometry(40, 250, 300, 35)
+        # Status label with background (single widget to avoid z-ordering issues)
+        self.status_label = QtWidgets.QLabel("Connect your device", self)
+        self.status_label.setGeometry(40, 240, 300, 35)
         font = QtGui.QFont()
         font.setFamily("Arial")
-        font.setPointSize(10)
+        font.setPointSize(11)
         font.setBold(True)
         font.setWeight(75)
         self.status_label.setFont(font)
+        # Use stylesheet for background and text color
         self.status_label.setStyleSheet("""
-            background-color: rgba(255, 255, 255, 0);
-            color: rgb(255, 255, 255);
+            QLabel {
+                background-color: rgba(0, 0, 0, 150);
+                color: rgb(255, 255, 255);
+                border-radius: 15px;
+                padding: 8px;
+            }
         """)
         self.status_label.setAlignment(QtCore.Qt.AlignCenter)
         self.status_label.setWordWrap(True)
+        # Add text shadow effect for better visibility
+        shadow = QtWidgets.QGraphicsDropShadowEffect()
+        shadow.setBlurRadius(3)
+        shadow.setColor(QtGui.QColor(0, 0, 0, 255))
+        shadow.setOffset(2, 2)
+        self.status_label.setGraphicsEffect(shadow)
+        # Ensure label is visible and on top
+        self.status_label.show()
+        self.status_label.raise_()
         
         # Ensure all interactive/text elements are on top
         self.logo_label.raise_()
         self.title_label.raise_()
         self.desc_label.raise_()
-        self.status_frame.raise_()
         self.status_label.raise_()
+        # Force update of the entire widget to ensure everything is painted
+        self.update()
     
     def update_status(self, text):
         """Update the status label text."""
