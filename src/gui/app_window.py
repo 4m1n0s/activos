@@ -1,4 +1,5 @@
-from utils.helpers import run_binary, log, detect_device
+from utils.helpers import log
+from services.device import Device
 from PyQt5 import QtWidgets, QtCore
 from .intro_screen import IntroScreen
 from .device_screen import DeviceScreen
@@ -13,7 +14,7 @@ class AppWindow:
         self.intro_widget = None
         self.device_widget = None
         self.done_widget = None
-        self.device_info = {}
+        self.device = Device()
         self.device_timer = None
 
     def setup_ui(self, main_window: QtWidgets.QMainWindow):
@@ -48,18 +49,17 @@ class AppWindow:
 
     def check_device(self):
         log("Detecting Device...", "info")
-        code, out, err = run_binary("ideviceinfo")
-        if code == 0:
+        if self.device.is_connected():
             log("Device Connected!", "success")
-            self.device_info = detect_device()
+            device_info = self.device.detect()
             if self.device_widget:
-                self.device_widget.update_device_info(self.device_info)
+                self.device_widget.update_device_info(device_info)
             if self.intro_widget:
                 self.intro_widget.update_status("Connected!")
             self.stacked_widget.setCurrentWidget(self.device_widget)
             self.device_timer.stop()
         else:
-            log(f"No device detected. Error: {err or 'Unknown'}", "warning")
+            log("No device detected.", "warning")
             if self.intro_widget:
                 self.intro_widget.update_status("Searching for devices...")
 
