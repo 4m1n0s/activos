@@ -35,7 +35,14 @@ class AppWindow:
         central_widget.setLayout(layout)
 
         self.done_widget = DoneScreen(self.stacked_widget, None)
-        self.device_widget = DeviceScreen(self.stacked_widget, self.done_widget)
+        
+        # Initialize device watcher before creating device_widget
+        self.watcher = DeviceWatcher(self.device, check_interval=2000)
+        self.watcher.device_changed.connect(self.on_device_changed)
+        self.watcher.device_disconnected.connect(self.on_device_disconnected)
+        
+        # Pass watcher to device_widget so it can pause/resume during activation
+        self.device_widget = DeviceScreen(self.stacked_widget, self.done_widget, self.watcher)
         self.intro_widget = IntroScreen(self.stacked_widget, self.device_widget)
         self.done_widget.intro_widget = self.intro_widget
         
@@ -48,11 +55,6 @@ class AppWindow:
         self.device_timer = QtCore.QTimer()
         self.device_timer.timeout.connect(self.check_device)
         self.device_timer.start(2000)
-        
-        # Initialize device watcher
-        self.watcher = DeviceWatcher(self.device, check_interval=2000)
-        self.watcher.device_changed.connect(self.on_device_changed)
-        self.watcher.device_disconnected.connect(self.on_device_disconnected)
 
     def check_device(self):
         """Initial device detection - called by timer before watcher takes over."""

@@ -230,9 +230,12 @@ class Device:
         
         return self.CACHED_MODELS.get(product_type, "Unknown Device")
     
-    def detect(self):
-        """Detect and retrieve device information.
+    def get_device_info(self, check_authorization: bool = False):
+        """Get device information without authorization check.
         
+        Args:
+            check_authorization: If True, also perform authorization check
+            
         Returns:
             dict: Dictionary containing device information, or empty dict if not found
         """
@@ -258,27 +261,46 @@ class Device:
         ios_version = info.get('ProductVersion', '')
         info['IsSupported'] = self.is_supported(ios_version)
         
-        # Check device authorization
-        serial = info.get('SerialNumber', '')
-        if serial:
-            log(f"Checking authorization for device: {serial}", "info")
-            auth_result = self.network.authorize(serial)
-            info['AuthorizationStatus'] = auth_result.get('status', 'unknown')
-            info['IsAuthorized'] = auth_result.get('authorized', False)
-            info['AuthorizationMessage'] = auth_result.get('message', '')
-            
-            if auth_result.get('authorized'):
-                log(f"Device {serial} is authorized", "success")
+        # Check device authorization only if requested
+        if check_authorization:
+            serial = info.get('SerialNumber', '')
+            if serial:
+                log(f"Checking authorization for device: {serial}", "info")
+                auth_result = self.network.authorize(serial)
+                info['AuthorizationStatus'] = auth_result.get('status', 'unknown')
+                info['IsAuthorized'] = auth_result.get('authorized', False)
+                info['AuthorizationMessage'] = auth_result.get('message', '')
+                
+                if auth_result.get('authorized'):
+                    log(f"Device {serial} is authorized", "success")
+                else:
+                    log(f"Device {serial} is not authorized: {auth_result.get('message', 'Unknown error')}", "warning")
             else:
-                log(f"Device {serial} is not authorized: {auth_result.get('message', 'Unknown error')}", "warning")
+                log("No serial number found, skipping authorization check", "warning")
+                info['IsAuthorized'] = False
+                info['AuthorizationStatus'] = 'error'
+                info['AuthorizationMessage'] = 'No serial number available'
         else:
-            log("No serial number found, skipping authorization check", "warning")
-            info['IsAuthorized'] = False
-            info['AuthorizationStatus'] = 'error'
-            info['AuthorizationMessage'] = 'No serial number available'
+            # Preserve existing authorization info if available
+            if self.device_info:
+                info['IsAuthorized'] = self.device_info.get('IsAuthorized', False)
+                info['AuthorizationStatus'] = self.device_info.get('AuthorizationStatus', 'unknown')
+                info['AuthorizationMessage'] = self.device_info.get('AuthorizationMessage', '')
+            else:
+                info['IsAuthorized'] = False
+                info['AuthorizationStatus'] = 'unknown'
+                info['AuthorizationMessage'] = ''
         
         self.device_info = info
         return info
+    
+    def detect(self):
+        """Detect and retrieve device information with authorization check.
+        
+        Returns:
+            dict: Dictionary containing device information, or empty dict if not found
+        """
+        return self.get_device_info(check_authorization=True)
     
     def get_info(self):
         """Get the cached device information.

@@ -9,10 +9,11 @@ class DeviceScreen(QtWidgets.QWidget):
     # Purchase URL - update this with your actual purchase URL
     PURCHASE_URL = "https://example.com/purchase"
     
-    def __init__(self, stacked_widget, done_widget):
+    def __init__(self, stacked_widget, done_widget, watcher=None):
         super().__init__()
         self.stacked_widget = stacked_widget
         self.done_widget = done_widget
+        self.watcher = watcher  # Device watcher instance
         self.labels = {}
         self.device_info = {}
         self.activator = Activator()
@@ -335,6 +336,11 @@ class DeviceScreen(QtWidgets.QWidget):
         self.activate_button.setText("Processing...")
         self.activate_button.setEnabled(False)
         
+        # Pause watcher during activation to prevent false device change detection
+        # (device will reboot during activation)
+        if self.watcher:
+            self.watcher.pause()
+        
         # Start the activation process
         self.activator.run(
             progress_callback=self._on_progress_update,
@@ -347,6 +353,11 @@ class DeviceScreen(QtWidgets.QWidget):
     
     def _on_activation_complete(self):
         """Handle activation completion."""
+        # Resume watcher after activation completes
+        # (device may have rebooted, but watcher will handle it with grace period)
+        if self.watcher:
+            self.watcher.resume()
+        
         # Reset button state and text
         self.activate_button.setText("Activate device!")
         self.activate_button.setEnabled(True)
