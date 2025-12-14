@@ -1,0 +1,7 @@
+---
+alwaysApply: true
+---
+
+- Never write comments in code.
+- Output code only.
+- No explanations.
