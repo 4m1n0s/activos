@@ -207,7 +207,6 @@ class DeviceScreen(QtWidgets.QWidget):
             border-radius: 2px;
         """)
         
-        # Status text label under the progress bar
         self.progress_status_label = QtWidgets.QLabel("", self)
         self.progress_status_label.setGeometry(170, 332, 410, 20)
         font = QtGui.QFont("Arial", 10)

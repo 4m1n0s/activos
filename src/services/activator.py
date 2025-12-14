@@ -33,7 +33,6 @@ class Activator:
         self.progress_timer.start(self.PROGRESS_UPDATE_INTERVAL_MS)
     
     def _get_status_message(self, progress):
-        """Get status message based on progress percentage"""
         if progress < 10:
             return "Initializing activation process..."
         elif progress < 20:

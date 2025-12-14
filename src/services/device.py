@@ -2,8 +2,8 @@ import json
 import os
 from utils.helpers import log, get_base_path
 from services.network import Network
-from pymobiledevice3.lockdown import LockdownClient
-from pymobiledevice3.exceptions import LockdownError
+from pymobiledevice3.lockdown import create_using_usbmux
+from pymobiledevice3.exceptions import LockdownError, NoDeviceConnectedError
 
 
 class Device:
@@ -53,9 +53,10 @@ class Device:
     
     def is_connected(self):
         try:
-            with LockdownClient() as client:
-                return True
-        except (LockdownError, ConnectionError, OSError):
+            lockdown = create_using_usbmux()
+            lockdown.close()
+            return True
+        except (LockdownError, NoDeviceConnectedError, ConnectionError, OSError):
             return False
     
     def get_model_name(self, product_type):
@@ -64,14 +65,12 @@ class Device:
         return self._product_type_to_model_name.get(product_type, "Unknown Device")
     
     def _get_device_info_from_lockdown(self):
-        """Get device information using pymobiledevice3 LockdownClient."""
         try:
-            with LockdownClient() as client:
-                device_info = client.get_value()
-                # Map pymobiledevice3 keys to expected keys (if needed)
-                # pymobiledevice3 returns keys like 'ProductType', 'ProductVersion', etc.
-                return device_info
-        except (LockdownError, ConnectionError, OSError) as e:
+            lockdown = create_using_usbmux()
+            device_info = lockdown.all_values
+            lockdown.close()
+            return device_info
+        except (LockdownError, NoDeviceConnectedError, ConnectionError, OSError) as e:
             log(f"Failed to connect to device: {e}", "error")
             return {}
     

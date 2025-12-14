@@ -3,8 +3,8 @@ import sys
 import platform
 import subprocess
 from colorama import Fore
-from pymobiledevice3.lockdown import LockdownClient
-from pymobiledevice3.exceptions import LockdownError
+from pymobiledevice3.lockdown import create_using_usbmux
+from pymobiledevice3.exceptions import LockdownError, NoDeviceConnectedError
 
 
 def get_base_path():
@@ -89,10 +89,11 @@ def log(text: str, log_type: str = "info"):
 
 def detect_device():
     try:
-        with LockdownClient() as client:
-            device_info = client.get_value()
-            return device_info
-    except (LockdownError, ConnectionError, OSError) as e:
+        lockdown = create_using_usbmux()
+        device_info = lockdown.all_values
+        lockdown.close()
+        return device_info
+    except (LockdownError, NoDeviceConnectedError, ConnectionError, OSError) as e:
         error_message = str(e)
         log(f"Device detection failed: {error_message}", "error")
         return {}
