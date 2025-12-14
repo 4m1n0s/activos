@@ -18,7 +18,7 @@ class AppWindow:
         self.done_screen = None
         
         self.device = Device()
-        self.watcher = Watcher()
+        self.watcher = Watcher(self.device)
 
     def setup_ui(self, main_window: QtWidgets.QMainWindow):
         self.main_window = main_window
@@ -36,52 +36,30 @@ class AppWindow:
         central_widget.setLayout(layout)
 
         self.intro_screen = IntroScreen()
-        # self.device_screen = DeviceScreen(self.stacked_widget, None, self.watcher)
-        # self.done_screen = DoneScreen(self.stacked_widget, self.intro_screen)
+        self.done_screen = DoneScreen(self.stacked_widget)
+        self.device_screen = DeviceScreen(self.stacked_widget, self.done_screen, self.watcher)
         
         self.stacked_widget.addWidget(self.intro_screen)
-        # self.stacked_widget.addWidget(self.device_screen)
-        # self.stacked_widget.addWidget(self.done_screen)
+        self.stacked_widget.addWidget(self.device_screen)
+        self.stacked_widget.addWidget(self.done_screen)
 
         self.stacked_widget.setCurrentWidget(self.intro_screen)
-
-        # self.detection_timer = QtCore.QTimer()
-        # self.detection_timer.timeout.connect(self._check_device)
-        # self.detection_timer.start(3000)
-
-    # def _check_device(self):
-    #     if self.device.is_connected():
-    #         log("Device connected", "success")
-    #         device_info = self.device.detect()
-            
-    #         if self.device_screen:
-    #             self.device_screen.update_device_info(device_info)
-    #         if self.intro_screen:
-    #             self.intro_screen.update_status("Connected!")
-    #         self.stacked_widget.setCurrentWidget(self.device_screen)
-    #         self.detection_timer.stop()
-            
-    #         if self.watcher and not self.watcher.is_monitoring:
-    #             self.watcher.start()
+        
+        self.watcher.device_connected.connect(self._on_device_connected)
+        self.watcher.device_disconnected.connect(self._on_device_disconnected)
+        self.watcher.device_changed.connect(self._on_device_changed)
+        self.watcher.start()
     
-    # def _on_device_changed(self, device_info):
-    #     log("Device information updated", "info")
-        
-    #     if self.device_screen:
-    #         self.device_screen.update_device_info(device_info)
-        
-    #     if self.stacked_widget:
-    #         self.stacked_widget.setCurrentWidget(self.device_screen)
+    def _on_device_connected(self, device_info):
+        log("Device connected, showing device screen", "info")
+        self.device_screen.update_device_info(device_info)
+        self.stacked_widget.setCurrentWidget(self.device_screen)
     
-    # def _on_device_disconnected(self):
-    #     log("Device disconnected", "info")
-        
-    #     if self.watcher:
-    #         self.watcher.stop()
-        
-    #     if self.detection_timer:
-    #         self.detection_timer.start(3000)
-        
-    #     if self.stacked_widget and self.intro_screen:
-    #         self.stacked_widget.setCurrentWidget(self.intro_screen)
-    #         self.intro_screen.update_status("Searching for devices...")
+    def _on_device_disconnected(self):
+        log("Device disconnected, showing intro screen", "info")
+        self.stacked_widget.setCurrentWidget(self.intro_screen)
+    
+    def _on_device_changed(self, device_info):
+        log("Device changed, updating device screen", "info")
+        self.device_screen.update_device_info(device_info)
+

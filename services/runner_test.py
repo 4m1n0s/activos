@@ -1,6 +1,7 @@
 import unittest
 import subprocess
 import platform
+import json
 from unittest.mock import patch, MagicMock
 from services.runner import Runner
 
@@ -90,57 +91,88 @@ class TestRunner(unittest.TestCase):
         self.assertEqual(stdout, "")
         self.assertEqual(stderr, "Command timed out")
     
+    @patch.object(Runner, 'run_binary')
+    def test_ideviceinfo_binary_success(self, mock_run_binary):
+        mock_run_binary.return_value = (0, "UniqueDeviceID: 00008030-000110EA3644802E\nProductType: iPhone12,3\nProductVersion: 26.1\nSerialNumber: C39ZL0L9N6Y9\n", "")
+        
+        returncode, stdout, stderr = self.runner._ideviceinfo_binary()
+        
+        self.assertEqual(returncode, 0)
+        data = json.loads(stdout)
+        self.assertEqual(data["Identifier"], "00008030-000110EA3644802E")
+        self.assertEqual(data["ProductType"], "iPhone12,3")
+        self.assertEqual(data["ProductVersion"], "26.1")
+        self.assertEqual(data["SerialNumber"], "C39ZL0L9N6Y9")
+        self.assertEqual(len(data), 4)
+    
+    @patch.object(Runner, 'run_binary')
+    def test_ideviceinfo_binary_failure(self, mock_run_binary):
+        mock_run_binary.return_value = (1, "", "binary error")
+        
+        returncode, stdout, stderr = self.runner._ideviceinfo_binary()
+        
+        self.assertEqual(returncode, 1)
+        self.assertEqual(stdout, "")
+        self.assertEqual(stderr, "binary error")
+    
     @patch('services.runner.subprocess.run')
-    def test_ideviceinfo_with_udid(self, mock_subprocess):
+    def test_ideviceinfo_mobile_with_udid(self, mock_subprocess):
         mock_result = MagicMock()
         mock_result.returncode = 0
-        mock_result.stdout = '{"SerialNumber": "test123"}'
+        mock_result.stdout = '{"UniqueDeviceID": "00008030-000110EA3644802E", "ProductType": "iPhone12,3", "ProductVersion": "26.1", "SerialNumber": "C39ZL0L9N6Y9"}'
         mock_result.stderr = ""
         mock_subprocess.return_value = mock_result
         
-        returncode, stdout, stderr = self.runner._ideviceinfo(["-u", "test123"])
+        returncode, stdout, stderr = self.runner._ideviceinfo_mobile(["-u", "test123"])
         
         self.assertEqual(returncode, 0)
         mock_subprocess.assert_called_once()
         call_args = mock_subprocess.call_args[0][0]
         self.assertIn("--udid", call_args)
         self.assertIn("test123", call_args)
+        self.assertIn("lockdown", call_args)
+        self.assertIn("get", call_args)
+        data = json.loads(stdout)
+        self.assertEqual(data["Identifier"], "00008030-000110EA3644802E")
+        self.assertEqual(len(data), 4)
     
     @patch('services.runner.subprocess.run')
-    def test_ideviceinfo_without_udid(self, mock_subprocess):
+    def test_ideviceinfo_mobile_without_udid(self, mock_subprocess):
         mock_result = MagicMock()
         mock_result.returncode = 0
-        mock_result.stdout = '{"SerialNumber": "test123"}'
+        mock_result.stdout = '{"UniqueDeviceID": "00008030-000110EA3644802E", "ProductType": "iPhone12,3", "ProductVersion": "26.1", "SerialNumber": "C39ZL0L9N6Y9"}'
         mock_result.stderr = ""
         mock_subprocess.return_value = mock_result
         
-        returncode, stdout, stderr = self.runner._ideviceinfo()
+        returncode, stdout, stderr = self.runner._ideviceinfo_mobile()
         
         self.assertEqual(returncode, 0)
         mock_subprocess.assert_called_once()
         call_args = mock_subprocess.call_args[0][0]
         self.assertNotIn("--udid", call_args)
+        data = json.loads(stdout)
+        self.assertEqual(len(data), 4)
     
     @patch('services.runner.subprocess.run')
-    def test_ideviceinfo_json_parse_error(self, mock_subprocess):
+    def test_ideviceinfo_mobile_json_parse_error(self, mock_subprocess):
         mock_result = MagicMock()
         mock_result.returncode = 0
         mock_result.stdout = "invalid json"
         mock_result.stderr = ""
         mock_subprocess.return_value = mock_result
         
-        returncode, stdout, stderr = self.runner._ideviceinfo()
+        returncode, stdout, stderr = self.runner._ideviceinfo_mobile()
         
         self.assertEqual(returncode, -1)
         self.assertIn("Failed to parse device info", stderr)
     
-    @patch.object(Runner, '_ideviceinfo')
-    def test_run_mobile_ideviceinfo(self, mock_ideviceinfo):
-        mock_ideviceinfo.return_value = (0, "output", "")
+    @patch.object(Runner, '_ideviceinfo_mobile')
+    def test_run_mobile_ideviceinfo(self, mock_ideviceinfo_mobile):
+        mock_ideviceinfo_mobile.return_value = (0, '{"Identifier": "test"}', "")
         
         returncode, stdout, stderr = self.runner.run_mobile("ideviceinfo", ["-u", "test"])
         
-        mock_ideviceinfo.assert_called_once_with(["-u", "test"], 10)
+        mock_ideviceinfo_mobile.assert_called_once_with(["-u", "test"], 10)
         self.assertEqual(returncode, 0)
     
     @patch('services.runner.subprocess.run')
@@ -159,11 +191,34 @@ class TestRunner(unittest.TestCase):
         self.assertIn("pymobiledevice3", call_args)
         self.assertIn("lockdown", call_args)
     
-    @patch.object(Runner, 'run_binary')
-    def test_run_binary_success_no_fallback(self, mock_run_binary):
-        mock_run_binary.return_value = (0, "binary output", "")
+    @patch.object(Runner, '_ideviceinfo_binary')
+    def test_run_ideviceinfo_binary_success(self, mock_ideviceinfo_binary):
+        mock_ideviceinfo_binary.return_value = (0, '{"Identifier": "test"}', "")
         
         returncode, stdout, stderr = self.runner.run("ideviceinfo")
+        
+        self.assertEqual(returncode, 0)
+        self.assertEqual(stdout, '{"Identifier": "test"}')
+        mock_ideviceinfo_binary.assert_called_once_with([], 10)
+    
+    @patch.object(Runner, '_ideviceinfo_mobile')
+    @patch.object(Runner, '_ideviceinfo_binary')
+    def test_run_ideviceinfo_binary_failure_fallback(self, mock_ideviceinfo_binary, mock_ideviceinfo_mobile):
+        mock_ideviceinfo_binary.return_value = (1, "", "binary failed")
+        mock_ideviceinfo_mobile.return_value = (0, '{"Identifier": "test"}', "")
+        
+        returncode, stdout, stderr = self.runner.run("ideviceinfo")
+        
+        self.assertEqual(returncode, 0)
+        self.assertEqual(stdout, '{"Identifier": "test"}')
+        mock_ideviceinfo_binary.assert_called_once_with([], 10)
+        mock_ideviceinfo_mobile.assert_called_once_with([], 10)
+    
+    @patch.object(Runner, 'run_binary')
+    def test_run_other_binary_success(self, mock_run_binary):
+        mock_run_binary.return_value = (0, "binary output", "")
+        
+        returncode, stdout, stderr = self.runner.run("other_binary")
         
         self.assertEqual(returncode, 0)
         self.assertEqual(stdout, "binary output")
@@ -171,16 +226,16 @@ class TestRunner(unittest.TestCase):
     
     @patch.object(Runner, 'run_mobile')
     @patch.object(Runner, 'run_binary')
-    def test_run_binary_failure_fallback(self, mock_run_binary, mock_run_mobile):
+    def test_run_other_binary_failure_fallback(self, mock_run_binary, mock_run_mobile):
         mock_run_binary.return_value = (1, "", "binary failed")
         mock_run_mobile.return_value = (0, "mobile output", "")
         
-        returncode, stdout, stderr = self.runner.run("ideviceinfo")
+        returncode, stdout, stderr = self.runner.run("other_binary")
         
         self.assertEqual(returncode, 0)
         self.assertEqual(stdout, "mobile output")
         mock_run_binary.assert_called_once()
-        mock_run_mobile.assert_called_once_with("ideviceinfo", [], 10)
+        mock_run_mobile.assert_called_once_with("other_binary", [], 10)
     
     @patch.object(Runner, 'run_mobile')
     @patch.object(Runner, 'run_binary')

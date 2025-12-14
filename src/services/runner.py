@@ -23,6 +23,11 @@ class Runner:
         if args is None:
             args = []
         
+        if binary_name == "ideviceinfo":
+            if operation is None:
+                operation = binary_name
+            return self.run_mobile(operation, args, timeout)
+        
         returncode, stdout, stderr = self.run_binary(binary_name, args, timeout)
         
         if returncode == 0:
