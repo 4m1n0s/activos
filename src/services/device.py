@@ -1,7 +1,9 @@
 import json
 import os
-from utils.helpers import run_binary, log, get_base_path
+from utils.helpers import log, get_base_path
 from services.network import Network
+from pymobiledevice3.lockdown import LockdownClient
+from pymobiledevice3.exceptions import LockdownError
 
 
 class Device:
@@ -50,21 +52,28 @@ class Device:
         self.network_service = Network()
     
     def is_connected(self):
-        return_code, stdout, stderr = run_binary("ideviceinfo")
-        return return_code == 0
+        try:
+            with LockdownClient() as client:
+                return True
+        except (LockdownError, ConnectionError, OSError):
+            return False
     
     def get_model_name(self, product_type):
         if not product_type or product_type == "N/A":
             return "Unknown Device"
         return self._product_type_to_model_name.get(product_type, "Unknown Device")
     
-    def _parse_device_output(self, output):
-        device_data = {}
-        for line in output.splitlines():
-            if ": " in line:
-                key, value = line.split(": ", 1)
-                device_data[key.strip()] = value.strip()
-        return device_data
+    def _get_device_info_from_lockdown(self):
+        """Get device information using pymobiledevice3 LockdownClient."""
+        try:
+            with LockdownClient() as client:
+                device_info = client.get_value()
+                # Map pymobiledevice3 keys to expected keys (if needed)
+                # pymobiledevice3 returns keys like 'ProductType', 'ProductVersion', etc.
+                return device_info
+        except (LockdownError, ConnectionError, OSError) as e:
+            log(f"Failed to connect to device: {e}", "error")
+            return {}
     
     def _enrich_device_info(self, device_data):
         product_type = device_data.get('ProductType', '')
@@ -114,13 +123,10 @@ class Device:
         return device_data
     
     def get_device_info(self, check_authorization=False):
-        return_code, stdout, stderr = run_binary("ideviceinfo")
-        if return_code != 0:
-            error_message = (stderr or 'Unknown error').strip()
-            log(f"Device connection failed: {error_message}", "error")
+        device_data = self._get_device_info_from_lockdown()
+        if not device_data:
             return {}
         
-        device_data = self._parse_device_output(stdout)
         device_data = self._enrich_device_info(device_data)
         
         if check_authorization:

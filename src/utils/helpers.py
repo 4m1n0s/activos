@@ -3,6 +3,8 @@ import sys
 import platform
 import subprocess
 from colorama import Fore
+from pymobiledevice3.lockdown import LockdownClient
+from pymobiledevice3.exceptions import LockdownError
 
 
 def get_base_path():
@@ -86,15 +88,11 @@ def log(text: str, log_type: str = "info"):
 
 
 def detect_device():
-    return_code, stdout, stderr = run_binary("ideviceinfo")
-    if return_code != 0:
-        error_message = (stderr or 'Unknown error').strip()
+    try:
+        with LockdownClient() as client:
+            device_info = client.get_value()
+            return device_info
+    except (LockdownError, ConnectionError, OSError) as e:
+        error_message = str(e)
         log(f"Device detection failed: {error_message}", "error")
         return {}
-    
-    device_info = {}
-    for line in stdout.splitlines():
-        if ": " in line:
-            key, value = line.split(": ", 1)
-            device_info[key.strip()] = value.strip()
-    return device_info
