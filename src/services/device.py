@@ -1,9 +1,8 @@
 import json
 import os
-from utils.helpers import log, get_base_path
+import time
+from utils.helpers import log, base_path, mobile_operation, get_device_info_with_fallback
 from services.network import Network
-from pymobiledevice3.lockdown import create_using_usbmux
-from pymobiledevice3.exceptions import LockdownError, NoDeviceConnectedError
 
 
 class Device:
@@ -17,7 +16,7 @@ class Device:
             return
         
         try:
-            base_path = get_base_path()
+            base_path = base_path()
             possible_paths = [
                 os.path.join(base_path, "src", "data", "devices.json"),
                 os.path.join(base_path, "data", "devices.json"),
@@ -50,13 +49,22 @@ class Device:
         self._load_device_data()
         self.cached_device_info = {}
         self.network_service = Network()
+        self._last_connection_check = None
+        self._connection_cache_ttl = 1.0
     
-    def is_connected(self):
+    def is_connected(self, use_cache=True):
+        if use_cache and self._last_connection_check:
+            time_since_check = time.time() - self._last_connection_check
+            if time_since_check < self._connection_cache_ttl and self.cached_device_info:
+                return bool(self.cached_device_info.get('SerialNumber'))
+        
         try:
-            lockdown = create_using_usbmux()
-            lockdown.close()
-            return True
-        except (LockdownError, NoDeviceConnectedError, ConnectionError, OSError):
+            returncode, device_info, stderr = get_device_info_with_fallback()
+            is_connected = returncode == 0 and device_info is not None
+            if is_connected:
+                self._last_connection_check = time.time()
+            return is_connected
+        except Exception:
             return False
     
     def get_model_name(self, product_type):
@@ -66,11 +74,12 @@ class Device:
     
     def _get_device_info_from_lockdown(self):
         try:
-            lockdown = create_using_usbmux()
-            device_info = lockdown.all_values
-            lockdown.close()
+            returncode, device_info, stderr = get_device_info_with_fallback()
+            if returncode != 0 or device_info is None:
+                log(f"Failed to connect to device: {stderr}", "error")
+                return {}
             return device_info
-        except (LockdownError, NoDeviceConnectedError, ConnectionError, OSError) as e:
+        except Exception as e:
             log(f"Failed to connect to device: {e}", "error")
             return {}
     
@@ -124,6 +133,7 @@ class Device:
     def get_device_info(self, check_authorization=False):
         device_data = self._get_device_info_from_lockdown()
         if not device_data:
+            self._last_connection_check = time.time()
             return {}
         
         device_data = self._enrich_device_info(device_data)
@@ -134,7 +144,21 @@ class Device:
             device_data = self._preserve_authorization_info(device_data)
         
         self.cached_device_info = device_data
+        self._last_connection_check = time.time()
         return device_data
+    
+    def get_serial_number_only(self):
+        try:
+            returncode, device_info, stderr = get_device_info_with_fallback()
+            if returncode != 0 or device_info is None:
+                return None
+            
+            serial = device_info.get('SerialNumber')
+            if serial:
+                self._last_connection_check = time.time()
+            return serial
+        except Exception:
+            return None
     
     def detect(self):
         return self.get_device_info(check_authorization=True)

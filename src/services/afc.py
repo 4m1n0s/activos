@@ -1,8 +1,5 @@
 import os
-from utils.helpers import log
-from pymobiledevice3.lockdown import create_using_usbmux
-from pymobiledevice3.services.afc import AfcClient
-from pymobiledevice3.exceptions import LockdownError, NoDeviceConnectedError
+from utils.helpers import log, mobile_operation, get_device_info_with_fallback
 
 
 class AfcService:
@@ -28,40 +25,20 @@ class AfcService:
         if not self.unique_device_id:
             raise ValueError("UniqueDeviceID is required. Provide a Device instance or UDID string.")
         
-        self.lockdown = None
-        self.afc_client = None
-    
     def _connect(self):
         try:
-            if self.lockdown is None:
-                log(f"Connecting to device {self.unique_device_id}", "info")
-                self.lockdown = create_using_usbmux(udid=self.unique_device_id)
-            
-            if self.afc_client is None:
-                log("Initializing AFC client", "info")
-                self.afc_client = AfcClient(self.lockdown)
-            
+            log(f"Connecting to device {self.unique_device_id}", "info")
+            returncode, device_info, stderr = get_device_info_with_fallback(udid=self.unique_device_id)
+            if returncode != 0 or device_info is None:
+                log(f"Failed to connect to device {self.unique_device_id}: {stderr}", "error")
+                return False
             return True
-        except (LockdownError, NoDeviceConnectedError) as e:
-            log(f"Failed to connect to device {self.unique_device_id}: {e}", "error")
-            self._disconnect()
-            return False
         except Exception as e:
             log(f"Unexpected error connecting to device: {e}", "error")
-            self._disconnect()
             return False
     
     def _disconnect(self):
-        try:
-            if self.afc_client is not None:
-                self.afc_client.close()
-                self.afc_client = None
-            
-            if self.lockdown is not None:
-                self.lockdown.close()
-                self.lockdown = None
-        except Exception as e:
-            log(f"Error during disconnection: {e}", "warning")
+        pass
     
     def push_file(self, local_path, remote_path):
         if not os.path.exists(local_path):
@@ -77,12 +54,12 @@ class AfcService:
         
         try:
             log(f"Pushing file: {local_path} -> {remote_path}", "info")
-            self.afc_client.push_file(local_path, remote_path)
+            returncode, stdout, stderr = mobile_operation("afc", ["push", local_path, remote_path, "--udid", self.unique_device_id])
+            if returncode != 0:
+                log(f"Error pushing file: {stderr}", "error")
+                return False
             log(f"Successfully pushed file to {remote_path}", "success")
             return True
-        except (ConnectionError, OSError) as e:
-            log(f"Connection error while pushing file: {e}", "error")
-            return False
         except Exception as e:
             log(f"Error pushing file: {e}", "error")
             return False
@@ -100,12 +77,12 @@ class AfcService:
                 log(f"Created local directory: {local_dir}", "info")
             
             log(f"Pulling file: {remote_path} -> {local_path}", "info")
-            self.afc_client.pull_file(remote_path, local_path)
+            returncode, stdout, stderr = mobile_operation("afc", ["pull", remote_path, local_path, "--udid", self.unique_device_id])
+            if returncode != 0:
+                log(f"Error pulling file: {stderr}", "error")
+                return False
             log(f"Successfully pulled file to {local_path}", "success")
             return True
-        except (ConnectionError, OSError) as e:
-            log(f"Connection error while pulling file: {e}", "error")
-            return False
         except Exception as e:
             log(f"Error pulling file: {e}", "error")
             return False
@@ -118,12 +95,13 @@ class AfcService:
         
         try:
             log(f"Removing file: {remote_path}", "info")
-            self.afc_client.remove(remote_path, force=force)
+            args = ["rm", remote_path, "--udid", self.unique_device_id]
+            returncode, stdout, stderr = mobile_operation("afc", args)
+            if returncode != 0:
+                log(f"Error removing file: {stderr}", "error")
+                return False
             log(f"Successfully removed {remote_path}", "success")
             return True
-        except (ConnectionError, OSError) as e:
-            log(f"Connection error while removing file: {e}", "error")
-            return False
         except Exception as e:
             log(f"Error removing file: {e}", "error")
             return False

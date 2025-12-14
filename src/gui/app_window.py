@@ -34,7 +34,7 @@ class AppWindow:
         layout.addWidget(self.stacked_widget)
         central_widget.setLayout(layout)
 
-        self.device_watcher = DeviceWatcher(self.device_service, check_interval_ms=2000)
+        self.device_watcher = DeviceWatcher(self.device_service, check_interval_ms=5000)
         self.device_watcher.device_changed.connect(self._on_device_changed)
         self.device_watcher.device_disconnected.connect(self._on_device_disconnected)
         
@@ -51,7 +51,7 @@ class AppWindow:
 
         self.device_detection_timer = QtCore.QTimer()
         self.device_detection_timer.timeout.connect(self._check_device)
-        self.device_detection_timer.start(2000)
+        self.device_detection_timer.start(3000)
 
     def _check_device(self):
         if self.device_service.is_connected():
@@ -84,7 +84,7 @@ class AppWindow:
             self.device_watcher.stop()
         
         if self.device_detection_timer:
-            self.device_detection_timer.start(2000)
+            self.device_detection_timer.start(3000)
         
         if self.stacked_widget and self.intro_screen:
             self.stacked_widget.setCurrentWidget(self.intro_screen)

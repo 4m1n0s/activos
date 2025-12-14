@@ -9,7 +9,7 @@ class DeviceWatcher(QtCore.QObject):
     device_changed = QtCore.pyqtSignal(dict)
     device_disconnected = QtCore.pyqtSignal()
     
-    def __init__(self, device_service: Device, check_interval_ms: int = 2000, reboot_grace_period_seconds: int = 30):
+    def __init__(self, device_service: Device, check_interval_ms: int = 5000, reboot_grace_period_seconds: int = 30):
         super().__init__()
         self.device_service = device_service
         self.check_interval_ms = check_interval_ms
@@ -91,14 +91,11 @@ class DeviceWatcher(QtCore.QObject):
         if not self.is_monitoring or self.is_paused:
             return
         
-        if not self.device_service.is_connected():
-            self._handle_device_disconnection()
-            return
-        
-        device_info = self.device_service.get_device_info(check_authorization=False)
-        new_serial_number = device_info.get('SerialNumber')
+        new_serial_number = self.device_service.get_serial_number_only()
         
         if not new_serial_number:
+            if self.tracked_serial_number is not None:
+                self._handle_device_disconnection()
             return
         
         if self.tracked_serial_number is None:

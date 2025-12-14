@@ -1,6 +1,6 @@
 import os
 from PyQt5 import QtWidgets, QtGui, QtCore
-from utils.helpers import get_base_path
+from utils.helpers import base_path
 
 
 class IntroScreen(QtWidgets.QWidget):
@@ -18,7 +18,7 @@ class IntroScreen(QtWidgets.QWidget):
         self.setFixedSize(600, 400)
         self.setAutoFillBackground(True)
         
-        base_path = get_base_path()
+        base_path = base_path()
         
         self._setup_phone_image(base_path)
         self._setup_logo(base_path)
