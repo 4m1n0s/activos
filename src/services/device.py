@@ -142,6 +142,11 @@ class Device:
     def get_info(self):
         return self.cached_device_info
     
+    def get_udid(self):
+        if not self.cached_device_info:
+            self.get_device_info()
+        return self.cached_device_info.get('UniqueDeviceID', '')
+    
     def is_supported(self, ios_version=None):
         if ios_version is None:
             ios_version = self.cached_device_info.get('ProductVersion', '')
@@ -159,3 +164,7 @@ class Device:
             'supported': self.is_supported(ios_version),
             'ios_version': ios_version
         }
+    
+    def get_afc_service(self):
+        from services.afc import AfcService
+        return AfcService(self)
