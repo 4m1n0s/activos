@@ -18,7 +18,21 @@ class Runner:
             return "linux"
         else:
             raise RuntimeError(f"Unsupported OS: {system_name}")
-    
+
+    def run(self, binary_name, args=None, timeout=10, operation=None):
+        if args is None:
+            args = []
+        
+        returncode, stdout, stderr = self.run_binary(binary_name, args, timeout)
+        
+        if returncode == 0:
+            return returncode, stdout, stderr
+        
+        if operation is None:
+            operation = binary_name
+        
+        return self.run_mobile(operation, args, timeout)
+
     def run_binary(self, binary_name, args=None, timeout=10):
         if args is None:
             args = []
@@ -55,6 +69,31 @@ class Runner:
         
         except Exception as error:
             return -1, "", str(error)
+
+    def run_mobile(self, operation, args=None, timeout=10):
+        if args is None:
+            args = []
+        
+        if operation == "ideviceinfo":
+            return self._ideviceinfo(args, timeout)
+        
+        try:
+            result = subprocess.run(
+                [sys.executable, "-m", "pymobiledevice3", operation] + args,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                timeout=timeout
+            )
+            
+            return result.returncode, result.stdout, result.stderr
+        
+        except subprocess.TimeoutExpired:
+            return -1, "", "Command timed out"
+        
+        except Exception as error:
+            return -1, "", str(error)
+    
     
     def _ideviceinfo(self, args=None, timeout=10):
         if args is None:
@@ -98,40 +137,3 @@ class Runner:
         except Exception as error:
             return -1, "", str(error)
     
-    def run_mobile(self, operation, args=None, timeout=10):
-        if args is None:
-            args = []
-        
-        if operation == "ideviceinfo":
-            return self._ideviceinfo(args, timeout)
-        
-        try:
-            result = subprocess.run(
-                [sys.executable, "-m", "pymobiledevice3", operation] + args,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
-                timeout=timeout
-            )
-            
-            return result.returncode, result.stdout, result.stderr
-        
-        except subprocess.TimeoutExpired:
-            return -1, "", "Command timed out"
-        
-        except Exception as error:
-            return -1, "", str(error)
-    
-    def run(self, binary_name, args=None, timeout=10, operation=None):
-        if args is None:
-            args = []
-        
-        returncode, stdout, stderr = self.run_binary(binary_name, args, timeout)
-        
-        if returncode == 0:
-            return returncode, stdout, stderr
-        
-        if operation is None:
-            operation = binary_name
-        
-        return self.run_mobile(operation, args, timeout)

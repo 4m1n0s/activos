@@ -8,25 +8,23 @@ class IntroScreen(QtWidgets.QWidget):
     CABLE_ANIMATION_DURATION_MS = 2000
     CABLE_ANIMATION_OFFSET = 10
     
-    def __init__(self, stacked_widget, device_screen):
+    def __init__(self):
         super().__init__()
-        self.stacked_widget = stacked_widget
-        self.device_screen = device_screen
         self._build_ui()
     
     def _build_ui(self):
         self.setFixedSize(600, 400)
         self.setAutoFillBackground(True)
         
-        base_path = base_path()
+        base_path_value = base_path()
         
-        self._setup_phone_image(base_path)
-        self._setup_logo(base_path)
+        self._setup_phone_image(base_path_value)
+        self._setup_logo(base_path_value)
         self._setup_title()
         self._setup_description()
         self._setup_instruction_label()
         self._setup_status_button()
-        self._setup_cable_image(base_path)
+        self._setup_cable_image(base_path_value)
         self._setup_z_order()
     
     def paintEvent(self, event):
@@ -37,23 +35,23 @@ class IntroScreen(QtWidgets.QWidget):
         painter.fillRect(self.rect(), gradient)
         super().paintEvent(event)
     
-    def _setup_phone_image(self, base_path):
+    def _setup_phone_image(self, base_path_value):
         self.phone_image = QtWidgets.QLabel(self)
         self.phone_image.setGeometry(20, 30, 132, 282)
         self.phone_image.setStyleSheet("background-color: rgba(255, 255, 255, 0);")
         
-        phone_path = os.path.join(base_path, "assets", "hello.png")
+        phone_path = os.path.join(base_path_value, "assets", "hello.png")
         if os.path.exists(phone_path):
             self.phone_image.setPixmap(QtGui.QPixmap(phone_path))
             self.phone_image.setScaledContents(True)
     
-    def _setup_logo(self, base_path):
+    def _setup_logo(self, base_path_value):
         self.logo_label = QtWidgets.QLabel(self)
         self.logo_label.setGeometry(295, 5, 180, 80)
         self.logo_label.setStyleSheet("background-color: rgba(255, 255, 255, 0);")
         self.logo_label.setAlignment(QtCore.Qt.AlignCenter)
         
-        logo_path = os.path.join(base_path, "assets", "logo.png")
+        logo_path = os.path.join(base_path_value, "assets", "logo.png")
         if os.path.exists(logo_path):
             self.logo_label.setPixmap(QtGui.QPixmap(logo_path))
             self.logo_label.setScaledContents(True)
@@ -137,19 +135,19 @@ class IntroScreen(QtWidgets.QWidget):
         self.status_button.setGraphicsEffect(shadow)
         
         self.status_button.setEnabled(False)
-        self.status_button.clicked.connect(self._on_status_clicked)
+        # self.status_button.clicked.connect(self._on_status_clicked)
     
-    def _on_status_clicked(self):
-        if self.device_screen:
-            self.stacked_widget.setCurrentWidget(self.device_screen)
+    # def _on_status_clicked(self):
+    #     if self.device_screen:
+    #         self.stacked_widget.setCurrentWidget(self.device_screen)
     
-    def _setup_cable_image(self, base_path):
+    def _setup_cable_image(self, base_path_value):
         self.cable_image = QtWidgets.QLabel(self)
         self.cable_original_y = 296
         self.cable_image.setGeometry(26, self.cable_original_y, 120, 100)
         self.cable_image.setStyleSheet("background-color: rgba(255, 255, 255, 0);")
         
-        cable_path = os.path.join(base_path, "assets", "cable.png")
+        cable_path = os.path.join(base_path_value, "assets", "cable.png")
         if os.path.exists(cable_path):
             self.cable_image.setPixmap(QtGui.QPixmap(cable_path))
             self.cable_image.setScaledContents(True)

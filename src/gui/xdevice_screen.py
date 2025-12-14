@@ -16,7 +16,7 @@ class DeviceScreen(QtWidgets.QWidget):
         self.done_screen = done_screen
         self.device_watcher = device_watcher
         self.device_info = {}
-        self.activator_service = Activator()
+        self.activator = Activator()
         self._build_ui()
     
     def _build_ui(self):
@@ -361,7 +361,7 @@ class DeviceScreen(QtWidgets.QWidget):
         if self.device_watcher:
             self.device_watcher.pause()
         
-        self.activator_service.run(
+        self.activator.run(
             progress_callback=self._on_progress_update,
             completion_callback=self._on_activation_complete
         )
